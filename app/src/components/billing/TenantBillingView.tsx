@@ -202,7 +202,7 @@ export function TenantBillingView({
               {t("billing.backReports")}
             </Link>
             <Link href="/dashboard" className="text-sm text-zinc-600 hover:underline">
-              {t("nav.dashboard")}
+              {t("profile.backToDashboard")}
             </Link>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PUBLIC_CREDIT_PACKS } from "@/lib/legal/publicCreditPacks";
@@ -27,8 +28,8 @@ export default function PricingPage() {
             href="/landing.html"
             className="inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-white px-3 py-2 text-sm font-medium text-zinc-700 hover:bg-emerald-50/80"
           >
-            <span aria-hidden>←</span>
-            Sign in
+            <ArrowLeft className="h-4 w-4" aria-hidden />
+            Back to Sign In
           </Link>
         </div>
       </header>

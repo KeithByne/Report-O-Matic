@@ -66,22 +66,22 @@ export function ReportsFlowHeader({
 
   const links: { href: string; label: string; Icon: LucideIcon }[] = [];
   if (mode === "index") {
-    links.push({ href: "/dashboard", label: t("nav.backDashboard"), Icon: LayoutDashboard });
+    links.push({ href: "/dashboard", label: t("profile.backToDashboard"), Icon: LayoutDashboard });
   }
   if (mode === "tenant") {
     if (showAllSchoolsLink) {
       links.push({ href: "/reports", label: t("nav.allSchools"), Icon: Building2 });
     }
-    links.push({ href: "/dashboard", label: t("nav.dashboard"), Icon: LayoutDashboard });
+    links.push({ href: "/dashboard", label: t("profile.backToDashboard"), Icon: LayoutDashboard });
   }
   if (mode === "class" && tenantId) {
     if (showAllSchoolsLink) {
       links.push({ href: "/reports", label: t("nav.allSchools"), Icon: Building2 });
     }
-    links.push({ href: "/dashboard", label: t("nav.dashboard"), Icon: LayoutDashboard });
+    links.push({ href: "/dashboard", label: t("profile.backToDashboard"), Icon: LayoutDashboard });
   }
   if (mode === "report") {
-    links.push({ href: "/dashboard", label: t("nav.dashboard"), Icon: LayoutDashboard });
+    links.push({ href: "/dashboard", label: t("profile.backToDashboard"), Icon: LayoutDashboard });
   }
 
   return (

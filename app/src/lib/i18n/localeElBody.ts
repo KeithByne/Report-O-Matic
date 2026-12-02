@@ -412,7 +412,7 @@ export const EL_BODY: Record<string, string> = {
   "class.deleteClass": "Διαγραφή τάξης",
   "class.studentsTitle": "Μαθητές σε αυτή την τάξη",
   "class.backToControlPanel": "Επιστροφή στον πίνακα ελέγχου",
-  "class.backToDashboard": "Επιστροφή στον πίνακα",
+  "profile.backToDashboard": "Επιστροφή στον πίνακα",
   "class.firstName": "Όνομα(τα)",
   "class.lastName": "Επώνυμο(α)",
   "class.genderOptional": "Φύλο (προαιρετικό)",

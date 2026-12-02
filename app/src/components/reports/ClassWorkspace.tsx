@@ -1527,7 +1527,7 @@ export function ClassWorkspace({
           className="mt-2 inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-white px-3 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-emerald-50/80"
         >
           <ArrowLeft className={ICON_INLINE} aria-hidden />
-          {t("class.backToDashboard")}
+          {t("profile.backToDashboard")}
         </Link>
         <div className="mt-3 flex flex-wrap items-center gap-x-[2ch] gap-y-2 text-sm">
           <span className="text-zinc-600">{t("class.makeReportsForLabel")}</span>
