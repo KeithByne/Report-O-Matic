@@ -38,6 +38,7 @@ import { AddSchoolForm } from "@/components/dashboard/AddSchoolForm";
 import { TenantClassesPanel } from "@/components/reports/TenantClassesPanel";
 import { DashboardScholasticArchivesOverview } from "@/components/dashboard/DashboardScholasticArchivesOverview";
 import { DashboardRosterTable } from "@/components/dashboard/DashboardRosterTable";
+import { DashboardTeamRosterCard } from "@/components/dashboard/DashboardTeamRosterCard";
 import { DashboardTenantLanguage } from "@/components/dashboard/DashboardTenantLanguage";
 import { DashboardPupilsPanel } from "@/components/dashboard/DashboardPupilsPanel";
 import {
@@ -1308,30 +1309,6 @@ export function DashboardClientView({
                       </div>
                     ) : null}
 
-                    {(() => {
-                      const roster = rosterByTenant[primaryMembership.tenantId] ?? [];
-                      const showRoster =
-                        primaryMembership.role === "owner" || primaryMembership.role === "department_head";
-                      const teacherStats = teacherStatsByTenant[primaryMembership.tenantId] ?? [];
-                      return showRoster && roster.length > 0 ? (
-                        <div className="mt-4 border-t border-emerald-100 pt-3">
-                          <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-zinc-500">
-                            <ClipboardList className={`${ICON_INLINE} h-3.5 w-3.5 shrink-0 opacity-80`} aria-hidden />
-                            {t("dash.teamRoster")}
-                          </h3>
-                          <div className="mt-2 overflow-x-auto">
-                            <DashboardRosterTable
-                              tenantId={primaryMembership.tenantId}
-                              viewerRole={primaryMembership.role}
-                              viewerEmail={email}
-                              roster={roster}
-                              teacherStats={teacherStats}
-                            />
-                          </div>
-                        </div>
-                      ) : null;
-                    })()}
-
                     {primaryMembership.role === "owner" ? (
                       <div className="mt-4">
                         <DeleteSchoolButton
@@ -1341,6 +1318,20 @@ export function DashboardClientView({
                       </div>
                     ) : null}
                   </section>
+                ) : null}
+
+                {workspaceDashPanel === "overview" &&
+                primaryMembership &&
+                (primaryMembership.role === "owner" || primaryMembership.role === "department_head") ? (
+                  <DashboardTeamRosterCard
+                    key={`${primaryMembership.tenantId}-team-roster`}
+                    tenantId={primaryMembership.tenantId}
+                    schoolName={primaryMembership.tenantName}
+                    viewerRole={primaryMembership.role}
+                    viewerEmail={email}
+                    roster={rosterByTenant[primaryMembership.tenantId] ?? []}
+                    teacherStats={teacherStatsByTenant[primaryMembership.tenantId] ?? []}
+                  />
                 ) : null}
 
                 {workspaceDashPanel === "pdf" && showWorkspacePdfTab ? (

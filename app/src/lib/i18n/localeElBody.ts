@@ -81,6 +81,10 @@ export const EL_BODY: Record<string, string> = {
   "dash.roleDesc.teacher": "Τάξεις και αναφορές όπου είστε ανατεθειμένος.",
   "dash.reportsClasses": "Αναφορές και τάξεις",
   "dash.teamRoster": "Ομάδα",
+  "dash.teamRosterHint": "Επεξεργαστείτε ονόματα και ρόλους, προσθέστε μέλη ή αφαιρέστε άτομα από αυτό το σχολείο.",
+  "dash.teamRosterAddMember": "Προσθήκη μέλους",
+  "dash.teamRosterCloseAdd": "Κλείσιμο",
+  "dash.teamRosterEmpty": "Δεν υπάρχουν ακόμη μέλη.",
   "dash.inviteTeam": "Πρόσκληση ομάδας",
   "dash.inviteTeamHint":
     "Οι υπεύθυνοι τμήματος προσθέτουν εκπαιδευτικούς. Σύνδεση με το προσκεκλημένο email και κωδικό μίας χρήσης.",

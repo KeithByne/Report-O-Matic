@@ -816,6 +816,10 @@ const EN: UiMessages = {
   "dash.roleDesc.teacher": "Classes and reports where you are assigned as teacher.",
   "dash.reportsClasses": "Reports & classes",
   "dash.teamRoster": "Team roster",
+  "dash.teamRosterHint": "Edit names and roles, add new members, or remove people from this school.",
+  "dash.teamRosterAddMember": "Add member",
+  "dash.teamRosterCloseAdd": "Close",
+  "dash.teamRosterEmpty": "No team members yet.",
   "dash.inviteTeam": "Invite team",
   "dash.inviteTeamHint":
     "Department heads can add teachers. Everyone signs in with the invited email and password.",
@@ -1904,6 +1908,10 @@ const FR: UiMessages = {
   "dash.roleDesc.teacher": "Classes et rapports où vous êtes assigné·e.",
   "dash.reportsClasses": "Rapports et classes",
   "dash.teamRoster": "Équipe",
+  "dash.teamRosterHint": "Modifiez les noms et rôles, ajoutez des membres ou retirez des personnes de cette école.",
+  "dash.teamRosterAddMember": "Ajouter un membre",
+  "dash.teamRosterCloseAdd": "Fermer",
+  "dash.teamRosterEmpty": "Aucun membre pour l’instant.",
   "dash.inviteTeam": "Inviter l’équipe",
   "dash.inviteTeamHint":
     "Les chefs de département ajoutent des enseignants. Connexion avec l’e-mail invité et le mot de passe.",
@@ -2703,6 +2711,10 @@ const ES: UiMessages = {
   "dash.roleDesc.teacher": "Clases e informes donde está asignado.",
   "dash.reportsClasses": "Informes y clases",
   "dash.teamRoster": "Equipo",
+  "dash.teamRosterHint": "Edite nombres y roles, añada miembros o quite personas de este centro.",
+  "dash.teamRosterAddMember": "Añadir miembro",
+  "dash.teamRosterCloseAdd": "Cerrar",
+  "dash.teamRosterEmpty": "Aún no hay miembros.",
   "dash.inviteTeam": "Invitar al equipo",
   "dash.inviteTeamHint":
     "Los jefes de departamento añaden profesores. Acceso con el correo invitado y la contraseña.",

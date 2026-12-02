@@ -103,6 +103,10 @@ export const IT_LABELS: Record<string, string> = {
   "dash.roleDesc.teacher": "Classi e rapporti in cui sei assegnato.",
   "dash.reportsClasses": "Rapporti e classi",
   "dash.teamRoster": "Team",
+  "dash.teamRosterHint": "Modifica nomi e ruoli, aggiungi membri o rimuovi persone da questa scuola.",
+  "dash.teamRosterAddMember": "Aggiungi membro",
+  "dash.teamRosterCloseAdd": "Chiudi",
+  "dash.teamRosterEmpty": "Ancora nessun membro.",
   "dash.inviteTeam": "Invita il team",
   "dash.inviteTeamHint":
     "I capi dipartimento aggiungono docenti. Accesso con l’email invitata e codice monouso.",
@@ -511,6 +515,10 @@ export const PT_LABELS: Record<string, string> = {
   "dash.roleDesc.teacher": "Turmas e relatórios onde está atribuído.",
   "dash.reportsClasses": "Relatórios e turmas",
   "dash.teamRoster": "Equipa",
+  "dash.teamRosterHint": "Edite nomes e funções, adicione membros ou remova pessoas desta escola.",
+  "dash.teamRosterAddMember": "Adicionar membro",
+  "dash.teamRosterCloseAdd": "Fechar",
+  "dash.teamRosterEmpty": "Ainda sem membros.",
   "dash.inviteTeam": "Convidar equipa",
   "dash.inviteTeamHint":
     "Os chefes de departamento adicionam professores. Acesso com o e-mail convidado e código de utilização única.",
@@ -928,6 +936,10 @@ export const DE_LABELS: Record<string, string> = {
   "dash.roleDesc.teacher": "Klassen und Berichte, in denen Sie zugewiesen sind.",
   "dash.reportsClasses": "Berichte & Klassen",
   "dash.teamRoster": "Team",
+  "dash.teamRosterHint": "Namen und Rollen bearbeiten, Mitglieder hinzufügen oder aus dieser Schule entfernen.",
+  "dash.teamRosterAddMember": "Mitglied hinzufügen",
+  "dash.teamRosterCloseAdd": "Schließen",
+  "dash.teamRosterEmpty": "Noch keine Mitglieder.",
   "dash.inviteTeam": "Team einladen",
   "dash.inviteTeamHint":
     "Abteilungsleitungen können Lehrkräfte hinzufügen. Anmeldung mit der eingeladenen E-Mail und Einmalcode.",

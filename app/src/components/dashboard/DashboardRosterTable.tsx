@@ -1,5 +1,6 @@
 "use client";
 
+import { Pencil, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useUiLanguage } from "@/components/i18n/UiLanguageProvider";
@@ -140,7 +141,7 @@ export function DashboardRosterTable({ tenantId, viewerRole, viewerEmail, roster
           <th className="py-1.5 pr-3 font-medium">{t("roster.thStudents")}</th>
           <th className="py-1.5 pr-3 font-medium">{t("roster.thReportsTerms")}</th>
           <th className="py-1.5 pr-3 font-medium">{t("roster.thStudentsMove")}</th>
-          <th className="py-1.5 w-24 font-medium">{t("roster.thActions")}</th>
+          <th className="py-1.5 w-28 font-medium">{t("roster.thActions")}</th>
         </tr>
       </thead>
       <tbody>
@@ -203,8 +204,9 @@ export function DashboardRosterTable({ tenantId, viewerRole, viewerEmail, roster
                         type="button"
                         disabled={busy !== null}
                         onClick={() => startEditName(row)}
-                        className="mt-1 text-[11px] font-medium text-emerald-800 hover:underline disabled:opacity-50"
+                        className="mt-1.5 inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-white px-2 py-1 text-[11px] font-medium text-emerald-900 hover:bg-emerald-50 disabled:opacity-50"
                       >
+                        <Pencil className="h-3 w-3" aria-hidden />
                         {t("roster.editDisplayName")}
                       </button>
                     ) : null}
@@ -245,8 +247,9 @@ export function DashboardRosterTable({ tenantId, viewerRole, viewerEmail, roster
                     type="button"
                     disabled={busy !== null}
                     onClick={() => void removeMember(row.user_email)}
-                    className="text-xs font-medium text-red-700 hover:underline disabled:opacity-50"
+                    className="inline-flex items-center gap-1 rounded-md border border-red-200 bg-red-50 px-2 py-1 text-xs font-medium text-red-900 hover:bg-red-100 disabled:opacity-50"
                   >
+                    <Trash2 className="h-3 w-3" aria-hidden />
                     {busy === row.user_email ? t("roster.removing") : t("roster.remove")}
                   </button>
                 ) : (

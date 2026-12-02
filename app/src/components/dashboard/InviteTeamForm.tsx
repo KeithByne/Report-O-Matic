@@ -10,9 +10,11 @@ type Props = {
   schoolName: string;
   /** Owner: invite department heads or teachers. Department head: teachers only. */
   variant: "owner" | "department_head";
+  /** Called after a member was added successfully (e.g. refresh the team roster). */
+  onAdded?: () => void;
 };
 
-export function InviteTeamForm({ tenantId, schoolName, variant }: Props) {
+export function InviteTeamForm({ tenantId, schoolName, variant, onAdded }: Props) {
   const { t } = useUiLanguage();
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<"teacher" | "department_head">("teacher");
@@ -60,6 +62,7 @@ export function InviteTeamForm({ tenantId, schoolName, variant }: Props) {
       setEmail("");
       setFirstName("");
       setLastName("");
+      onAdded?.();
     } catch (err) {
       setMsg({
         type: "err",
