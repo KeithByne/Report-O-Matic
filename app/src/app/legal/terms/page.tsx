@@ -48,7 +48,7 @@ export default function TermsPage() {
       <section className="mt-8 space-y-3 text-sm leading-relaxed text-zinc-800">
         <h2 className="text-base font-semibold text-zinc-950">2. The service</h2>
         <p>
-          Report-O-Matic provides tools to manage classes, pupils, timetables, and school reports, including optional
+          Report-O-Matic provides tools to manage classes, students, timetables, and school reports, including optional
           AI-assisted drafting of report comments and export to PDF. Features may change over time. We do not guarantee
           uninterrupted availability; maintenance and outages may occur.
         </p>
@@ -102,9 +102,9 @@ export default function TermsPage() {
           <li>reverse engineer or scrape the service except as permitted by law.</li>
         </ul>
         <p>
-          Your organisation remains the <strong>data controller</strong> for pupil information you enter. You must have a
+          Your organisation remains the <strong>data controller</strong> for student information you enter. You must have a
           lawful basis and appropriate safeguards (including staff training and parent-facing transparency) before
-          processing pupil data in the service.
+          processing student data in the service.
         </p>
       </section>
 
@@ -112,7 +112,7 @@ export default function TermsPage() {
         <h2 className="text-base font-semibold text-zinc-950">5. AI-assisted features</h2>
         <p>
           AI-generated text is a <strong>draft</strong> based on numeric rubric data and limited identifiers (for example
-          pupil first name — not surname). You must review and approve content before sharing with parents or pupils. We
+          student first name — not surname). You must review and approve content before sharing with parents or students. We
           do not warrant that AI output is accurate, complete, or free from bias. {operatorName} is not liable for
           reports you send after review. See the{" "}
           <Link href="/legal/privacy" className="text-emerald-800 underline hover:text-emerald-950">
@@ -141,7 +141,7 @@ export default function TermsPage() {
           <Link href="/legal/dpa" className="text-emerald-800 underline hover:text-emerald-950">
             Data Processing Agreement
           </Link>
-          . Schools processing pupil data should rely on the DPA with {operatorName} as processor.
+          . Schools processing student data should rely on the DPA with {operatorName} as processor.
         </p>
       </section>
 

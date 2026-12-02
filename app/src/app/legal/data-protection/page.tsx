@@ -28,7 +28,7 @@ export default function DataProtectionPage() {
       <p className="mt-2 text-sm text-zinc-600">
         This page is for schools, trusts, and staff using Report-O-Matic. It explains how{" "}
         <strong>{operatorName}</strong> handles personal data in the hosted service. It is a practical summary, not
-        legal advice. Your organisation remains responsible for pupil data you enter and how you use reports outside the
+        legal advice. Your organisation remains responsible for student data you enter and how you use reports outside the
         platform.
       </p>
 
@@ -37,7 +37,7 @@ export default function DataProtectionPage() {
         <p>
           <strong>{operatorName}</strong> (company number {companyNo}) develops and operates the Report-O-Matic software
           service. We act as a{" "}
-          <strong>data processor</strong> when a school or other organisation uses the product to process pupil and
+          <strong>data processor</strong> when a school or other organisation uses the product to process student and
           staff-related information on the organisation&apos;s instructions. For some account-holder data (for example
           your sign-in email), we may act as <strong>controller</strong> where we determine how that data is used to run
           accounts and security.
@@ -53,8 +53,8 @@ export default function DataProtectionPage() {
         <h2 className="text-base font-semibold text-zinc-950">Roles: school and platform</h2>
         <ul className="list-disc space-y-2 pl-5">
           <li>
-            <strong>Your school (controller)</strong> decides what pupil and staff data to enter, the lawful basis,
-            transparency to parents and pupils, retention, and any use of reports outside the system (email, print, other
+            <strong>Your school (controller)</strong> decides what student and staff data to enter, the lawful basis,
+            transparency to parents and students, retention, and any use of reports outside the system (email, print, other
             systems).
           </li>
           <li>
@@ -106,11 +106,11 @@ export default function DataProtectionPage() {
       </section>
 
       <section className="mt-8 space-y-3 text-sm leading-relaxed text-zinc-800">
-        <h2 className="text-base font-semibold text-zinc-950">Children and pupil data</h2>
+        <h2 className="text-base font-semibold text-zinc-950">Children and student data</h2>
         <p>
-          The product is designed for school reporting. Schools enter pupil <strong>names</strong> (typically first name
+          The product is designed for school reporting. Schools enter student <strong>names</strong> (typically first name
           for AI features; display names may also be stored), class membership, numeric grades, and report text. The
-          service does <strong>not</strong> require pupil addresses, dates of birth, or contact details. Do not enter
+          service does <strong>not</strong> require student addresses, dates of birth, or contact details. Do not enter
           special-category data unless your organisation has a clear lawful basis and the product is appropriate for that
           use.
         </p>
@@ -127,7 +127,7 @@ export default function DataProtectionPage() {
           <li>Human verification (Cloudflare Turnstile) on the public sign-in page to reduce automated abuse</li>
           <li>Audit-style logging for security-relevant events where configured</li>
           <li>
-            Optional AI-assisted report drafting: pupil surnames are not sent to the model; only first names and numeric
+            Optional AI-assisted report drafting: student surnames are not sent to the model; only first names and numeric
             rubric data are used for appraisal, as described in the privacy notice
           </li>
         </ul>
@@ -179,7 +179,7 @@ export default function DataProtectionPage() {
             regularly.
           </li>
           <li>
-            Treat exported PDFs and copies like any other confidential pupil information — the platform does not control
+            Treat exported PDFs and copies like any other confidential student information — the platform does not control
             use after export.
           </li>
         </ul>
@@ -192,7 +192,7 @@ export default function DataProtectionPage() {
           <a className="text-emerald-800 underline hover:text-emerald-950" href={`mailto:${contact}`}>
             {contact}
           </a>
-          . For requests about a pupil&apos;s records, contact the school first — they are usually the controller.
+          . For requests about a student&apos;s records, contact the school first — they are usually the controller.
         </p>
       </section>
 

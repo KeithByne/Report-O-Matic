@@ -57,7 +57,7 @@ export type SeedInhabitedDemoSchoolResult = {
 };
 
 /**
- * Creates a sandbox demo school: 3 classes, 12 pupils, one final Term 1 report (PDF-ready).
+ * Creates a sandbox demo school: 3 classes, 12 students, one final Term 1 report (PDF-ready).
  * Owner membership + 50 credits are attached to `ownerEmail` (must be a sign-in email).
  */
 export async function seedInhabitedDemoSchool(
@@ -197,7 +197,7 @@ export async function seedInhabitedDemoSchool(
     if (p.first === "Alex" && p.last === "Martinez") showcaseStudentId = String(enr.id);
   }
 
-  if (!showcaseStudentId) throw new Error("Showcase pupil missing.");
+  if (!showcaseStudentId) throw new Error("Showcase student missing.");
 
   const inputs = {
     schema_version: 2,

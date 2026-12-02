@@ -129,7 +129,7 @@ export async function POST(req: Request, context: { params: Promise<{ tenantId: 
   if (conflictId) {
     return NextResponse.json(
       {
-        error: "A report already exists for this pupil and this term.",
+        error: "A report already exists for this student and this term.",
         existing_report_id: conflictId,
       },
       { status: 409 },

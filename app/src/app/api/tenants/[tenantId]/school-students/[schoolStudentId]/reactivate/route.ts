@@ -21,14 +21,14 @@ export async function POST(
   if (!gate.ok) return gate.res;
   const role = await getRoleForTenant(gate.email, tenantId);
   if (!canManageSchoolRoster(role)) {
-    return NextResponse.json({ error: "Only owners and department heads can re-activate pupils." }, { status: 403 });
+    return NextResponse.json({ error: "Only owners and department heads can re-activate students." }, { status: 403 });
   }
 
   try {
     const existing = await getSchoolStudentInTenant(tenantId, schoolStudentId);
-    if (!existing) return NextResponse.json({ error: "Pupil not found." }, { status: 404 });
+    if (!existing) return NextResponse.json({ error: "Student not found." }, { status: 404 });
     if (existing.status !== "inactive") {
-      return NextResponse.json({ error: "Pupil is not on the inactive list." }, { status: 400 });
+      return NextResponse.json({ error: "Student is not on the inactive list." }, { status: 400 });
     }
     const student = await reactivateSchoolStudent(tenantId, schoolStudentId);
     await logStudentEvent({
@@ -39,7 +39,7 @@ export async function POST(
     });
     return NextResponse.json({ student });
   } catch (e: unknown) {
-    const msg = e instanceof Error ? e.message : "Failed to re-activate pupil.";
+    const msg = e instanceof Error ? e.message : "Failed to re-activate student.";
     return NextResponse.json({ error: msg }, { status: 500 });
   }
 }

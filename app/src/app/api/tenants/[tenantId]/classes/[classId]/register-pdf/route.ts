@@ -44,7 +44,7 @@ export async function GET(req: Request, context: { params: Promise<{ tenantId: s
 
   const students = await listStudents(tenantId, classId);
   if (students.length === 0) {
-    return NextResponse.json({ error: "No pupils in this class." }, { status: 404 });
+    return NextResponse.json({ error: "No students in this class." }, { status: 404 });
   }
 
   const url = new URL(req.url);

@@ -46,7 +46,7 @@ export async function GET(req: Request, context: { params: Promise<{ tenantId: s
     if (msg === null) {
       return NextResponse.json(
         {
-          error: "No printable registers — add at least one pupil to a class assigned to you.",
+          error: "No printable registers — add at least one student to a class assigned to you.",
         },
         { status: 409 },
       );

@@ -1,0 +1,12 @@
+---
+description: User-facing wording for people in classes
+alwaysApply: true
+---
+
+# UI terminology
+
+In every user-facing string (UI, errors, guides, legal pages, PDFs) use **Student** / **Students**. Never write "pupil" / "pupils" in English text.
+
+Code identifiers, i18n keys, URLs and comments may keep the old `pupil` names (for example `dash.panelPupils`, `DashboardPupilsPanel`); only the visible text matters.
+
+Back buttons: use "Back to Dashboard", "Back to Classes", "Back to Class", "Back to Schools", "Back to Reports", "Back to Billing", "Back to Sign In" (Title Case, with the `ArrowLeft` icon, no "←" in the text). Everything that returns to the dashboard uses the `profile.backToDashboard` key.

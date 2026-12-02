@@ -20,7 +20,7 @@ export async function POST(req: Request, context: { params: Promise<{ tenantId: 
   if (!gate.ok) return gate.res;
   const role = await getRoleForTenant(gate.email, tenantId);
   if (!role || (role !== "owner" && role !== "department_head")) {
-    return NextResponse.json({ error: "Only owners and department heads can import pupils." }, { status: 403 });
+    return NextResponse.json({ error: "Only owners and department heads can import students." }, { status: 403 });
   }
 
   let body: { class_id?: unknown; student_id?: unknown; school_student_id?: unknown };
@@ -76,7 +76,7 @@ export async function POST(req: Request, context: { params: Promise<{ tenantId: 
 
     return NextResponse.json({ student });
   } catch (e: unknown) {
-    const msg = e instanceof Error ? e.message : "Failed to import pupil.";
+    const msg = e instanceof Error ? e.message : "Failed to import student.";
     return NextResponse.json({ error: msg }, { status: 500 });
   }
 }

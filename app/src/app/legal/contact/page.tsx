@@ -68,8 +68,8 @@ export default function ContactPage() {
             . State clearly if you are exercising a statutory right (for example 14-day cancellation).
           </li>
           <li>
-            <strong>Data protection:</strong> whether you act as a school (pupil data) or as an individual account holder.
-            For pupil records, your school is usually the first contact.
+            <strong>Data protection:</strong> whether you act as a school (student data) or as an individual account holder.
+            For student records, your school is usually the first contact.
           </li>
         </ul>
       </section>

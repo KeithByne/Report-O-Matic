@@ -212,7 +212,7 @@ export async function archiveAndClearStudentReportsIfScholasticYearDiffers(opts:
     yearLabel: fromKlass.scholastic_year?.trim() || "Year not specified",
     student: {
       id: opts.studentId,
-      display_name: opts.displayName?.trim() || "Pupil",
+      display_name: opts.displayName?.trim() || "Student",
       first_name: opts.firstName ?? null,
       last_name: opts.lastName ?? null,
       gender: opts.gender ?? null,

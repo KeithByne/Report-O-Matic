@@ -88,7 +88,7 @@ export default function PricingPage() {
           <ul className="list-disc space-y-2 pl-5">
             <li>AI-assisted report comment drafting (one credit per successful generation, as shown in the product)</li>
             <li>Watermarked PDF preview when you have no credits; full PDF export when credits are available</li>
-            <li>School setup: classes, pupils, timetables, registers, and team invites</li>
+            <li>School setup: classes, students, timetables, registers, and team invites</li>
             <li>Secure, role-based access for owners, department heads, and teachers</li>
           </ul>
         </section>

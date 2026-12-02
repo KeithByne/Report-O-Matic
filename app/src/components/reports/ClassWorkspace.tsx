@@ -978,7 +978,7 @@ export function ClassWorkspace({
       alert(t("class.movePickOtherClass"));
       return;
     }
-    const who = students.find((s) => s.id === moveStudentId)?.display_name ?? "this pupil";
+    const who = students.find((s) => s.id === moveStudentId)?.display_name ?? "this student";
     const dest = allClasses.find((c) => c.id === moveToClassId)?.name ?? "the destination class";
     if (!confirm(t("class.moveConfirm", { who, dest }))) return;
     setBusy("move-stu");

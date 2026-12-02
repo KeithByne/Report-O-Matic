@@ -22,7 +22,7 @@ export async function POST(req: Request, context: { params: Promise<{ tenantId: 
   if (!gate.ok) return gate.res;
   const role = await getRoleForTenant(gate.email, tenantId);
   if (!canUseSchoolRoster(role)) {
-    return NextResponse.json({ error: "No access to locate pupils into classes." }, { status: 403 });
+    return NextResponse.json({ error: "No access to locate students into classes." }, { status: 403 });
   }
 
   let body: { class_id?: unknown };
@@ -39,7 +39,7 @@ export async function POST(req: Request, context: { params: Promise<{ tenantId: 
   try {
     const school = await getSchoolStudentInTenant(tenantId, schoolStudentId);
     if (!school) {
-      return NextResponse.json({ error: "Pupil not found on the school roster." }, { status: 404 });
+      return NextResponse.json({ error: "Student not found on the school roster." }, { status: 404 });
     }
     const klass = await getClassInTenant(tenantId, classId);
     if (!klass) return NextResponse.json({ error: "Class not found." }, { status: 404 });
@@ -68,7 +68,7 @@ export async function POST(req: Request, context: { params: Promise<{ tenantId: 
     });
     return NextResponse.json({ enrollment, reactivated: wasInactive });
   } catch (e: unknown) {
-    const msg = e instanceof Error ? e.message : "Failed to locate pupil in class.";
+    const msg = e instanceof Error ? e.message : "Failed to locate student in class.";
     return NextResponse.json({ error: msg }, { status: 500 });
   }
 }

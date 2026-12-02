@@ -56,11 +56,11 @@ export async function GET(req: Request, context: { params: Promise<{ tenantId: s
 
   const classNotFinishedMsg =
     "You can't download all the class reports until they are all finished.";
-  const classTermNotReadyMsg = "Every pupil needs a finished report for the selected term.";
+  const classTermNotReadyMsg = "Every student needs a finished report for the selected term.";
 
   const students = await listStudents(tenantId, classId);
   if (students.length === 0) {
-    return NextResponse.json({ error: "No pupils in this class." }, { status: 404 });
+    return NextResponse.json({ error: "No students in this class." }, { status: 404 });
   }
   const studentById = new Map(students.map((s) => [s.id, s] as const));
   const studentOrder = new Map(students.map((s, i) => [s.id, i] as const));

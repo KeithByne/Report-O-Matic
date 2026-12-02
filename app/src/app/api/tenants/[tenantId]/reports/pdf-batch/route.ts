@@ -115,7 +115,7 @@ export async function GET(req: Request, context: { params: Promise<{ tenantId: s
   const orderRaw = (url.searchParams.get("order") || "").trim().toLowerCase();
   const group = GROUP_MODES.has(orderRaw) ? orderRaw : "term";
   const termFilter = parseClassBulkPdfTermFilter(url.searchParams.get("term"));
-  const classTermNotReadyMsg = "Every pupil needs a finished report for the selected term.";
+  const classTermNotReadyMsg = "Every student needs a finished report for the selected term.";
 
   const classes = await listClasses(tenantId, { viewerRole: role, viewerEmail: gate.email });
   const classById = new Map(classes.map((c) => [c.id, c] as const));

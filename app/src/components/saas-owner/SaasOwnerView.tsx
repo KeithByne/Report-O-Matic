@@ -476,7 +476,7 @@ export function SaasOwnerView({
             <div>
               <div className="text-sm font-semibold text-zinc-900">Inhabited demo school</div>
               <div className="mt-1 text-xs text-zinc-500">
-                Creates a sandbox school under your SaaS-owner login: 3 classes, 12 pupils, and one{" "}
+                Creates a sandbox school under your SaaS-owner login: 3 classes, 12 students, and one{" "}
                 <span className="font-semibold">final</span> Term 1 report for Alex Martinez ready to Print / PDF.
               </div>
             </div>

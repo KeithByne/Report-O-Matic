@@ -335,9 +335,9 @@ export async function purgeSchoolStudent(opts: {
   const supabase = getServiceSupabase();
   if (!supabase) throw new Error("Database not configured.");
   const existing = await getSchoolStudentInTenant(opts.tenantId, opts.schoolStudentId);
-  if (!existing) throw new Error("Pupil not found.");
+  if (!existing) throw new Error("Student not found.");
   if (existing.status !== "inactive") {
-    throw new Error("Only inactive pupils can be permanently erased.");
+    throw new Error("Only inactive students can be permanently erased.");
   }
   const { error } = await supabase
     .from("school_students")

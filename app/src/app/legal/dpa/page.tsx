@@ -34,7 +34,7 @@ export default function DpaPage() {
         <h2 className="text-base font-semibold text-zinc-950">1. Parties and roles</h2>
         <p>
           <strong>Customer</strong> (the “controller”) is the school, trust, local authority, or other organisation that
-          creates an account and instructs users to enter pupil and staff-related data into Report-O-Matic.
+          creates an account and instructs users to enter student and staff-related data into Report-O-Matic.
         </p>
         <p>
           <strong>Processor</strong> (the “processor”) is <strong>{operatorName}</strong> (company number {companyNo}),
@@ -57,7 +57,7 @@ export default function DpaPage() {
         <h2 className="text-base font-semibold text-zinc-950">2. Subject matter, nature, and purpose</h2>
         <p>
           <strong>Subject matter:</strong> processing of personal data within the Report-O-Matic service to support school
-          reporting workflows (accounts, classes, pupil records, report text, timetables, optional AI-assisted drafting
+          reporting workflows (accounts, classes, student records, report text, timetables, optional AI-assisted drafting
           where enabled, billing metadata, and security logs as described in the privacy notice).
         </p>
         <p>
@@ -67,7 +67,7 @@ export default function DpaPage() {
         <p>
           <strong>Purpose:</strong> providing the Report-O-Matic service subscribed to by the Customer. The Customer
           remains responsible for determining the lawfulness of processing in its own context (including lawful basis,
-          transparency to parents/pupils where required, and retention policies for pupil data).
+          transparency to parents/students where required, and retention policies for student data).
         </p>
       </section>
 
@@ -75,10 +75,10 @@ export default function DpaPage() {
         <h2 className="text-base font-semibold text-zinc-950">3. Categories of data and data subjects</h2>
         <p>
           As determined by the Customer&apos;s use of the service, this may include: identifiers and contact data for
-          staff users; pupil names and related class metadata; report content; optional profile fields; usage and security
+          staff users; student names and related class metadata; report content; optional profile fields; usage and security
           metadata; and billing-related identifiers where purchases are made.
         </p>
-        <p>Data subjects may include pupils, parents/guardians (where data refers to them), and school staff.</p>
+        <p>Data subjects may include students, parents/guardians (where data refers to them), and school staff.</p>
       </section>
 
       <section className="mt-8 space-y-3 text-sm leading-relaxed text-zinc-800">

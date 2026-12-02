@@ -22,7 +22,7 @@ export async function GET(req: Request, context: { params: Promise<{ tenantId: s
   if (!gate.ok) return gate.res;
   const role = await getRoleForTenant(gate.email, tenantId);
   if (!canUseSchoolRoster(role)) {
-    return NextResponse.json({ error: "No access to the school pupil lists." }, { status: 403 });
+    return NextResponse.json({ error: "No access to the school student lists." }, { status: 403 });
   }
   const statusRaw = new URL(req.url).searchParams.get("status")?.trim() || "active";
   if (statusRaw !== "active" && statusRaw !== "inactive" && statusRaw !== "all") {
@@ -36,7 +36,7 @@ export async function GET(req: Request, context: { params: Promise<{ tenantId: s
         : await listSchoolStudents(tenantId, statusRaw as SchoolStudentStatus);
     return NextResponse.json({ students });
   } catch (e: unknown) {
-    const msg = e instanceof Error ? e.message : "Failed to load pupils.";
+    const msg = e instanceof Error ? e.message : "Failed to load students.";
     return NextResponse.json({ error: msg }, { status: 500 });
   }
 }
@@ -48,7 +48,7 @@ export async function POST(req: Request, context: { params: Promise<{ tenantId: 
   if (!gate.ok) return gate.res;
   const role = await getRoleForTenant(gate.email, tenantId);
   if (!canUseSchoolRoster(role)) {
-    return NextResponse.json({ error: "No access to add pupils to the school list." }, { status: 403 });
+    return NextResponse.json({ error: "No access to add students to the school list." }, { status: 403 });
   }
 
   let body: { first_name?: unknown; last_name?: unknown; gender?: unknown };
@@ -94,7 +94,7 @@ export async function POST(req: Request, context: { params: Promise<{ tenantId: 
       },
     });
   } catch (e: unknown) {
-    const msg = e instanceof Error ? e.message : "Failed to add pupil.";
+    const msg = e instanceof Error ? e.message : "Failed to add student.";
     return NextResponse.json({ error: msg }, { status: 500 });
   }
 }

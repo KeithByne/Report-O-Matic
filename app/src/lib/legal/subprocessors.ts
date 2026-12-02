@@ -23,7 +23,7 @@ export const LEGAL_SUBPROCESSORS: SubprocessorRow[] = [
     name: "OpenAI",
     purpose: "Optional AI-assisted report comment drafting when enabled",
     dataCategories:
-      "Pupil first name (not surname), numeric rubric scores, subject context, and prompt instructions — as described in the privacy notice",
+      "Student first name (not surname), numeric rubric scores, subject context, and prompt instructions — as described in the privacy notice",
     locationNote: "May process in the United States or other regions; API terms apply",
   },
   {
@@ -42,6 +42,6 @@ export const LEGAL_SUBPROCESSORS: SubprocessorRow[] = [
     name: "Wise",
     purpose: "Operator business banking account for receiving Paddle payouts (not used for customer checkout on the site)",
     dataCategories: "Business banking identifiers and payout records between Paddle and the operator",
-    locationNote: "Banking relationship only; pupil report content is not stored with Wise",
+    locationNote: "Banking relationship only; student report content is not stored with Wise",
   },
 ];

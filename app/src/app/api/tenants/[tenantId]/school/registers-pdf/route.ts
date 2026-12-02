@@ -76,7 +76,7 @@ export async function GET(req: Request, context: { params: Promise<{ tenantId: s
     const msg = e instanceof Error && e.message === "NO_PRINTABLE_REGISTERS" ? null : e instanceof Error ? e.message : null;
     if (msg === null) {
       return NextResponse.json(
-        { error: "No printable registers — add at least one pupil to a selected class." },
+        { error: "No printable registers — add at least one student to a selected class." },
         { status: 409 },
       );
     }

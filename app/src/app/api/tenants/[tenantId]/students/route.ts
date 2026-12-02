@@ -26,7 +26,7 @@ export async function GET(req: Request, context: { params: Promise<{ tenantId: s
   try {
     if (importCandidates) {
       if (role !== "owner" && role !== "department_head") {
-        return NextResponse.json({ error: "Only owners and department heads can import pupils." }, { status: 403 });
+        return NextResponse.json({ error: "Only owners and department heads can import students." }, { status: 403 });
       }
       const exclude = excludeClassId && isUuid(excludeClassId) ? excludeClassId : "";
       if (!exclude) {

@@ -25,7 +25,7 @@ export default function PrivacyPage() {
       <p className="mt-2 text-sm text-zinc-600">
         This page summarises how <strong>{operatorName}</strong> processes personal data in the Report-O-Matic{" "}
         <strong>hosted software</strong>. It is not legal advice. School and trust customers are typically the{" "}
-        <strong>data controller</strong> for pupil and staff information they load into the product; {operatorName} acts
+        <strong>data controller</strong> for student and staff information they load into the product; {operatorName} acts
         as a <strong>processor</strong> for that processing under documented instructions (see our{" "}
         <Link href="/legal/dpa" className="text-emerald-800 underline hover:text-emerald-950">
           Data Processing Agreement
@@ -51,7 +51,7 @@ export default function PrivacyPage() {
         <p>
           {operatorName} is <strong>not</strong> responsible for how a school or its staff <strong>choose to use</strong>{" "}
           data <strong>outside</strong> the service — for example emails, printed PDFs, local drives, other systems, or
-          disclosures to parents — or for the school&apos;s own legal basis, transparency, or retention choices for pupil
+          disclosures to parents — or for the school&apos;s own legal basis, transparency, or retention choices for student
           data. Those remain the school&apos;s compliance duties as controller.
         </p>
       </section>
@@ -63,7 +63,7 @@ export default function PrivacyPage() {
           <a className="text-emerald-800 underline hover:text-emerald-950" href={`mailto:${contact}`}>
             {contact}
           </a>
-          . For pupil-record requests, your school is usually the first point of contact.
+          . For student-record requests, your school is usually the first point of contact.
         </p>
       </section>
 
@@ -76,8 +76,8 @@ export default function PrivacyPage() {
             tied to your account (for example report edits or AI assist usage metadata).
           </li>
           <li>
-            <strong>School workflow data:</strong> classes, pupil names, numeric grades, report text, timetables, and
-            related content your organisation enters. The product is not designed to collect pupil addresses, dates of
+            <strong>School workflow data:</strong> classes, student names, numeric grades, report text, timetables, and
+            related content your organisation enters. The product is not designed to collect student addresses, dates of
             birth, or contact details.
           </li>
           <li>
@@ -109,7 +109,7 @@ export default function PrivacyPage() {
           We process account and workflow data to provide the service you request (<strong>contract</strong> / steps
           prior to contract), to secure the platform (<strong>legitimate interests</strong> in fraud prevention and abuse
           resistance, balanced against your rights), and where required to comply with law (<strong>legal obligation</strong>
-          ). Schools remain responsible for choosing and documenting their own lawful bases for pupil-related processing.
+          ). Schools remain responsible for choosing and documenting their own lawful bases for student-related processing.
           Where consent is required for non-essential cookies, we ask separately — see the{" "}
           <Link href="/legal/cookies" className="text-emerald-800 underline hover:text-emerald-950">
             cookie notice

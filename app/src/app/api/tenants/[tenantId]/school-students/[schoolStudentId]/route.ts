@@ -28,7 +28,7 @@ export async function PATCH(req: Request, context: { params: Promise<{ tenantId:
   if (!gate.ok) return gate.res;
   const role = await getRoleForTenant(gate.email, tenantId);
   if (!canManageSchoolRoster(role)) {
-    return NextResponse.json({ error: "Only owners and department heads can edit the school pupil list." }, { status: 403 });
+    return NextResponse.json({ error: "Only owners and department heads can edit the school student list." }, { status: 403 });
   }
 
   let body: { first_name?: unknown; last_name?: unknown; gender?: unknown };
@@ -48,11 +48,11 @@ export async function PATCH(req: Request, context: { params: Promise<{ tenantId:
 
   try {
     const existing = await getSchoolStudentInTenant(tenantId, schoolStudentId);
-    if (!existing) return NextResponse.json({ error: "Pupil not found." }, { status: 404 });
+    if (!existing) return NextResponse.json({ error: "Student not found." }, { status: 404 });
     const student = await updateSchoolStudent(tenantId, schoolStudentId, patch);
     return NextResponse.json({ student });
   } catch (e: unknown) {
-    const msg = e instanceof Error ? e.message : "Failed to update pupil.";
+    const msg = e instanceof Error ? e.message : "Failed to update student.";
     return NextResponse.json({ error: msg }, { status: 500 });
   }
 }
@@ -74,7 +74,7 @@ export async function DELETE(
   const role = await getRoleForTenant(gate.email, tenantId);
   if (!canManageSchoolRoster(role)) {
     return NextResponse.json(
-      { error: "Only owners and department heads can archive or erase pupils." },
+      { error: "Only owners and department heads can archive or erase students." },
       { status: 403 },
     );
   }
@@ -83,12 +83,12 @@ export async function DELETE(
 
   try {
     const existing = await getSchoolStudentInTenant(tenantId, schoolStudentId);
-    if (!existing) return NextResponse.json({ error: "Pupil not found." }, { status: 404 });
+    if (!existing) return NextResponse.json({ error: "Student not found." }, { status: 404 });
 
     if (erase) {
       if (existing.status !== "inactive") {
         return NextResponse.json(
-          { error: "Move the pupil to Inactive before permanently erasing them." },
+          { error: "Move the student to Inactive before permanently erasing them." },
           { status: 400 },
         );
       }
@@ -103,7 +103,7 @@ export async function DELETE(
     }
 
     if (existing.status !== "active") {
-      return NextResponse.json({ error: "Pupil is not on the active list." }, { status: 400 });
+      return NextResponse.json({ error: "Student is not on the active list." }, { status: 400 });
     }
     await inactivateSchoolStudent({ tenantId, schoolStudentId, actorEmail: gate.email });
     await logStudentEvent({
@@ -114,7 +114,7 @@ export async function DELETE(
     });
     return NextResponse.json({ ok: true });
   } catch (e: unknown) {
-    const msg = e instanceof Error ? e.message : "Failed to update pupil.";
+    const msg = e instanceof Error ? e.message : "Failed to update student.";
     return NextResponse.json({ error: msg }, { status: 500 });
   }
 }

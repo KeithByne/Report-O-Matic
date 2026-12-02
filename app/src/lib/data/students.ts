@@ -206,9 +206,9 @@ export async function importPupilIntoClass(opts: {
 
   if (studentId) {
     const existing = await getStudentInTenant(opts.tenantId, studentId);
-    if (!existing) throw new Error("Pupil enrollment not found.");
+    if (!existing) throw new Error("Student enrollment not found.");
     if (existing.class_id === opts.toClassId) {
-      throw new Error("This pupil is already in this class.");
+      throw new Error("This student is already in this class.");
     }
     const school = await getSchoolStudentInTenant(opts.tenantId, existing.school_student_id);
     if (school?.status === "inactive") {
@@ -226,13 +226,13 @@ export async function importPupilIntoClass(opts: {
   }
 
   let school = await getSchoolStudentInTenant(opts.tenantId, schoolStudentId);
-  if (!school) throw new Error("Pupil not found on the school roster.");
+  if (!school) throw new Error("Student not found on the school roster.");
   if (school.status === "inactive") {
     school = await reactivateSchoolStudent(opts.tenantId, schoolStudentId);
   }
 
   if (await hasOpenEnrollmentInClass(opts.tenantId, schoolStudentId, opts.toClassId)) {
-    throw new Error("This pupil is already in this class.");
+    throw new Error("This student is already in this class.");
   }
 
   await archiveAndClearPriorEnrollmentsIfScholasticYearDiffers({
@@ -266,7 +266,7 @@ export async function insertStudent(opts: {
   if (schoolStudentId) {
     const existing = await getSchoolStudentInTenant(opts.tenantId, schoolStudentId);
     if (!existing || existing.status !== "active") {
-      throw new Error("Active pupil not found on the school roster.");
+      throw new Error("Active student not found on the school roster.");
     }
   } else {
     const created = await insertSchoolStudent({
@@ -295,7 +295,7 @@ export async function insertStudent(opts: {
     .single();
   if (error) {
     if (error.code === "23505") {
-      throw new Error("This pupil is already in this class.");
+      throw new Error("This student is already in this class.");
     }
     throw new Error(formatErr(error));
   }
@@ -308,7 +308,7 @@ export async function enrollSchoolStudentInClass(opts: {
   classId: string;
 }): Promise<StudentWithClass> {
   let school = await getSchoolStudentInTenant(opts.tenantId, opts.schoolStudentId);
-  if (!school) throw new Error("Pupil not found on the school roster.");
+  if (!school) throw new Error("Student not found on the school roster.");
   if (school.status === "inactive") {
     school = await reactivateSchoolStudent(opts.tenantId, opts.schoolStudentId);
   }
@@ -462,9 +462,9 @@ export async function moveStudentToClass(opts: {
   if (!supabase) throw new Error("Database not configured.");
 
   const existing = await getStudentInTenant(opts.tenantId, opts.studentId);
-  if (!existing) throw new Error("Pupil enrollment not found.");
+  if (!existing) throw new Error("Student enrollment not found.");
   if (existing.class_id === opts.toClassId) {
-    throw new Error("This pupil is already in this class.");
+    throw new Error("This student is already in this class.");
   }
 
   await archiveAndClearStudentReportsIfScholasticYearDiffers({
@@ -488,7 +488,7 @@ export async function moveStudentToClass(opts: {
     .single();
   if (error) {
     if (error.code === "23505") {
-      throw new Error("This pupil already has an open enrollment in that class.");
+      throw new Error("This student already has an open enrollment in that class.");
     }
     throw new Error(formatErr(error));
   }
