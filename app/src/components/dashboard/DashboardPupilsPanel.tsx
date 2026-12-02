@@ -468,7 +468,7 @@ export function DashboardPupilsPanel({
           className="mt-2 inline-flex items-center gap-2 rounded-lg border border-emerald-200 bg-white px-3 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-emerald-50/80"
         >
           <ArrowLeft className={ICON_INLINE} aria-hidden />
-          {t("class.backToControlPanel")}
+          {t("profile.backToDashboard")}
         </button>
       ) : null}
       <p className="mt-1 text-sm text-zinc-600">
