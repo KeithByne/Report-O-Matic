@@ -1009,7 +1009,8 @@ export function ClassWorkspace({
       const res = await fetch(`${base}/classes/${encodeURIComponent(classId)}`, { method: "DELETE" });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || t("common.failed"));
-      router.push(`/reports/${tenantId}`);
+      // Stay in Classes after deleting so the user can carry on with the list.
+      router.push(classesListHref(tenantId, viewerRole));
       router.refresh();
     } catch (e: unknown) {
       alert(e instanceof Error ? e.message : t("common.failed"));
