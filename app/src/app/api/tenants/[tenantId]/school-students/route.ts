@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
 import { canManageSchoolRoster, canUseSchoolRoster } from "@/lib/auth/schoolRoster";
 import { requireTenantMember } from "@/lib/auth/tenantApi";
-import { getRoleForTenant } from "@/lib/data/memberships";
+
 import type { SchoolStudentStatus } from "@/lib/data/schoolStudents";
 import {
   insertSchoolStudent,
   listAllSchoolStudentsWithClasses,
   listSchoolStudents,
 } from "@/lib/data/schoolStudents";
-import { logStudentEvent } from "@/lib/data/studentEvents";
+import { queueStudentEvent } from "@/lib/data/studentEvents";
 import type { Gender } from "@/lib/data/students";
 
 function isUuid(s: string): boolean {
@@ -20,7 +20,7 @@ export async function GET(req: Request, context: { params: Promise<{ tenantId: s
   if (!isUuid(tenantId)) return NextResponse.json({ error: "Invalid organisation id." }, { status: 400 });
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
-  const role = await getRoleForTenant(gate.email, tenantId);
+  const role = gate.role;
   if (!canUseSchoolRoster(role)) {
     return NextResponse.json({ error: "No access to the school student lists." }, { status: 403 });
   }
@@ -46,7 +46,7 @@ export async function POST(req: Request, context: { params: Promise<{ tenantId: 
   if (!isUuid(tenantId)) return NextResponse.json({ error: "Invalid organisation id." }, { status: 400 });
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
-  const role = await getRoleForTenant(gate.email, tenantId);
+  const role = gate.role;
   if (!canUseSchoolRoster(role)) {
     return NextResponse.json({ error: "No access to add students to the school list." }, { status: 403 });
   }
@@ -77,7 +77,7 @@ export async function POST(req: Request, context: { params: Promise<{ tenantId: 
       gender,
       status: "inactive",
     });
-    await logStudentEvent({
+    queueStudentEvent({
       tenantId,
       actorEmail: gate.email,
       type: "added",

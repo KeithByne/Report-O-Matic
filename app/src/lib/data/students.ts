@@ -63,30 +63,27 @@ export async function listStudents(
 ): Promise<StudentWithClass[]> {
   const supabase = getServiceSupabase();
   if (!supabase) return [];
-  let q = supabase
-    .from("students")
-    .select(STUDENT_SELECT)
-    .eq("tenant_id", tenantId)
-    .is("enrollment_ended_at", null)
-    .order("display_name", { ascending: true });
+  let q = opts?.includeInactiveSchoolStudent
+    ? supabase
+        .from("students")
+        .select(STUDENT_SELECT)
+        .eq("tenant_id", tenantId)
+        .is("enrollment_ended_at", null)
+        .order("display_name", { ascending: true })
+    : supabase
+        .from("students")
+        .select(
+          "id, tenant_id, school_student_id, class_id, display_name, first_name, last_name, gender, created_at, classes ( name ), school_students!inner(status)",
+        )
+        .eq("tenant_id", tenantId)
+        .eq("school_students.status", "active")
+        .is("enrollment_ended_at", null)
+        .order("display_name", { ascending: true });
   if (classId) q = q.eq("class_id", classId);
   else if (opts?.classIds?.length) q = q.in("class_id", opts.classIds);
   const { data, error } = await q;
   if (error) throw new Error(formatErr(error));
-  let rows = (data ?? []).map((row) => mapStudentRow(row as Record<string, unknown>));
-  if (!opts?.includeInactiveSchoolStudent) {
-    const supabase2 = getServiceSupabase();
-    if (!supabase2) return rows;
-    const { data: activeRows, error: aErr } = await supabase2
-      .from("school_students")
-      .select("id")
-      .eq("tenant_id", tenantId)
-      .eq("status", "active");
-    if (aErr) throw new Error(formatErr(aErr));
-    const activeIds = new Set((activeRows ?? []).map((r: { id: string }) => r.id));
-    rows = rows.filter((r) => activeIds.has(r.school_student_id));
-  }
-  return rows;
+  return (data ?? []).map((row) => mapStudentRow(row as unknown as Record<string, unknown>));
 }
 
 export type ImportPupilCandidate = {

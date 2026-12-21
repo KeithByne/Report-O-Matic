@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireTenantMember } from "@/lib/auth/tenantApi";
 import { listClasses } from "@/lib/data/classesDb";
-import { getRoleForTenant, listMembersForTenant } from "@/lib/data/memberships";
+import { listMembersForTenant } from "@/lib/data/memberships";
 import { normalizeActiveWeekdays, type WeekdayKey } from "@/lib/activeWeekdays";
 import { getServiceSupabase } from "@/lib/supabase/service";
 import {
@@ -30,7 +30,7 @@ export async function GET(_req: Request, context: { params: Promise<{ tenantId: 
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
 
-  const role = await getRoleForTenant(gate.email, tenantId);
+  const role = gate.role;
   if (!role) return NextResponse.json({ error: "No access." }, { status: 403 });
 
   try {
@@ -113,7 +113,7 @@ export async function PATCH(req: Request, context: { params: Promise<{ tenantId:
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
 
-  const role = await getRoleForTenant(gate.email, tenantId);
+  const role = gate.role;
   if (role !== "owner") {
     return NextResponse.json({ error: "Only the account owner can change timetable room and period settings." }, { status: 403 });
   }

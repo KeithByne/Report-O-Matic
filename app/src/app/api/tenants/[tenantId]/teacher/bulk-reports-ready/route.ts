@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { canAccessClass } from "@/lib/auth/classAccess";
 import { requireTenantMember } from "@/lib/auth/tenantApi";
 import { getClassInTenant, listClasses } from "@/lib/data/classesDb";
-import { getRoleForTenant } from "@/lib/data/memberships";
+
 import { listReportsForTenant } from "@/lib/data/reportsDb";
 import { listStudents } from "@/lib/data/students";
 import {
@@ -25,7 +25,7 @@ export async function GET(req: Request, context: { params: Promise<{ tenantId: s
 
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
-  const role = await getRoleForTenant(gate.email, tenantId);
+  const role = gate.role;
   if (role !== "teacher") {
     return NextResponse.json({ error: "Only teachers can check this." }, { status: 403 });
   }

@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { getServiceSupabase } from "@/lib/supabase/service";
 
 function formatErr(e: { message: string; details?: string | null; hint?: string | null }): string {
@@ -35,6 +36,15 @@ export async function logStudentEvent(opts: {
     to_class_id: opts.toClassId ?? null,
   });
   if (error) throw new Error(formatErr(error));
+}
+
+/** Record the event after the response so saves are not blocked on the activity log. */
+export function queueStudentEvent(opts: Parameters<typeof logStudentEvent>[0]): void {
+  after(() => {
+    void logStudentEvent(opts).catch(() => {
+      /* activity log is best-effort */
+    });
+  });
 }
 
 export type TeacherStudentEventCounts = { added: number; deleted: number; moved: number };

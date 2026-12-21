@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireTenantMember } from "@/lib/auth/tenantApi";
 import { getClassInTenant, updateClass } from "@/lib/data/classesDb";
-import { getRoleForTenant, listMembersForTenant } from "@/lib/data/memberships";
+import { listMembersForTenant } from "@/lib/data/memberships";
 import {
   deleteTimetableLessonBlock,
   deleteTimetableSlotsAtRoomPeriods,
@@ -44,7 +44,7 @@ export async function PATCH(req: Request, context: { params: Promise<{ tenantId:
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
 
-  const role = await getRoleForTenant(gate.email, tenantId);
+  const role = gate.role;
   if (!role || (role !== "owner" && role !== "department_head")) {
     return NextResponse.json({ error: "Only owners and department heads can edit the timetable." }, { status: 403 });
   }
@@ -228,7 +228,7 @@ export async function DELETE(_req: Request, context: { params: Promise<{ tenantI
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
 
-  const role = await getRoleForTenant(gate.email, tenantId);
+  const role = gate.role;
   if (!role || (role !== "owner" && role !== "department_head")) {
     return NextResponse.json({ error: "Only owners and department heads can edit the timetable." }, { status: 403 });
   }

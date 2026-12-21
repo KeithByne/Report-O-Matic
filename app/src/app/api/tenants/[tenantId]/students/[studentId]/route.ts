@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { canAccessClass } from "@/lib/auth/classAccess";
 import { requireTenantMember } from "@/lib/auth/tenantApi";
 import { getClassInTenant } from "@/lib/data/classesDb";
-import { getRoleForTenant } from "@/lib/data/memberships";
+
 import type { Gender } from "@/lib/data/students";
 import { canDeleteStudent } from "@/lib/auth/resourceDelete";
 import {
@@ -12,7 +12,7 @@ import {
   moveStudentToClass,
   updateStudent,
 } from "@/lib/data/students";
-import { logStudentEvent } from "@/lib/data/studentEvents";
+import { queueStudentEvent } from "@/lib/data/studentEvents";
 
 function isUuid(s: string): boolean {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(s);
@@ -29,7 +29,7 @@ export async function PATCH(req: Request, context: { params: Promise<{ tenantId:
   }
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
-  const role = await getRoleForTenant(gate.email, tenantId);
+  const role = gate.role;
   if (!role) return NextResponse.json({ error: "No access." }, { status: 403 });
 
   let body: { first_name?: unknown; last_name?: unknown; gender?: unknown; class_id?: unknown; mode?: unknown };
@@ -77,7 +77,7 @@ export async function PATCH(req: Request, context: { params: Promise<{ tenantId:
       }
       if (mode === "add") {
         const student = await addStudentToAdditionalClass({ tenantId, studentId, toClassId: newClassId });
-        await logStudentEvent({
+        queueStudentEvent({
           tenantId,
           actorEmail: gate.email,
           type: "enrolled",
@@ -88,7 +88,7 @@ export async function PATCH(req: Request, context: { params: Promise<{ tenantId:
         return NextResponse.json({ student, mode: "add" });
       }
       const student = await moveStudentToClass({ tenantId, studentId, toClassId: newClassId });
-      await logStudentEvent({
+      queueStudentEvent({
         tenantId,
         actorEmail: gate.email,
         type: "moved",
@@ -113,7 +113,7 @@ export async function DELETE(_req: Request, context: { params: Promise<{ tenantI
   }
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
-  const role = await getRoleForTenant(gate.email, tenantId);
+  const role = gate.role;
   if (!role) return NextResponse.json({ error: "No access." }, { status: 403 });
   if (!canDeleteStudent(role)) {
     return NextResponse.json({ error: "You cannot delete students." }, { status: 403 });
@@ -127,7 +127,7 @@ export async function DELETE(_req: Request, context: { params: Promise<{ tenantI
       return NextResponse.json({ error: "You cannot delete this student." }, { status: 403 });
     }
     const ended = await endEnrollmentInTenant(tenantId, studentId, { actorEmail: gate.email });
-    await logStudentEvent({
+    queueStudentEvent({
       tenantId,
       actorEmail: gate.email,
       type: "unenrolled",
@@ -136,7 +136,7 @@ export async function DELETE(_req: Request, context: { params: Promise<{ tenantI
       fromClassId: existing.class_id,
     });
     if (ended.inactivated && existing.school_student_id) {
-      await logStudentEvent({
+      queueStudentEvent({
         tenantId,
         actorEmail: gate.email,
         type: "inactivated",

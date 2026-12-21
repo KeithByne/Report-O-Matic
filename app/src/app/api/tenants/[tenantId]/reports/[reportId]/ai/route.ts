@@ -12,7 +12,7 @@ import {
 import { getSubjectSkillMetricLabels } from "@/lib/data/tenantSubjectMetricLabels";
 import { storedSubjectForMetricLabels, resolvedSubjectLineForAi } from "@/lib/reportInputs";
 import { getTenantCreditBalance, consumeCreditForReport } from "@/lib/data/credits";
-import { getRoleForTenant, getTenantName } from "@/lib/data/memberships";
+import { getTenantName } from "@/lib/data/memberships";
 import { logOpenAiUsageEvent } from "@/lib/data/openaiUsageEvents";
 import { resolveGradeRubricForTenantReport } from "@/lib/data/resolveGradeRubricForTenantReport";
 import { getReport, updateReport } from "@/lib/data/reportsDb";
@@ -87,7 +87,7 @@ export async function POST(req: Request, context: { params: Promise<{ tenantId: 
   const report = await getReport(tenantId, reportId);
   if (!report) return NextResponse.json({ error: "Report not found." }, { status: 404 });
 
-  const role = await getRoleForTenant(gate.email, tenantId);
+  const role = gate.role;
   if (!role) return NextResponse.json({ error: "No access." }, { status: 403 });
 
   const supabase = getServiceSupabase();

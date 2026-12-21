@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { requireTenantMember } from "@/lib/auth/tenantApi";
 import { getClassInTenant } from "@/lib/data/classesDb";
-import { getRoleForTenant } from "@/lib/data/memberships";
+
 import { addStudentToAdditionalClass, getStudentInTenant, importPupilIntoClass } from "@/lib/data/students";
-import { logStudentEvent } from "@/lib/data/studentEvents";
+import { queueStudentEvent } from "@/lib/data/studentEvents";
 
 export const runtime = "nodejs";
 
@@ -18,7 +18,7 @@ export async function POST(req: Request, context: { params: Promise<{ tenantId: 
 
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
-  const role = await getRoleForTenant(gate.email, tenantId);
+  const role = gate.role;
   if (!role || (role !== "owner" && role !== "department_head")) {
     return NextResponse.json({ error: "Only owners and department heads can import students." }, { status: 403 });
   }
@@ -73,7 +73,7 @@ export async function POST(req: Request, context: { params: Promise<{ tenantId: 
             schoolStudentId: schoolStudentId || null,
           });
 
-    await logStudentEvent({
+    queueStudentEvent({
       tenantId,
       actorEmail: gate.email,
       type: mode === "add" ? "enrolled" : "moved",

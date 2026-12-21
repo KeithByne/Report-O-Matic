@@ -3,9 +3,9 @@ import { canAccessClass, canAddStudentsToClass } from "@/lib/auth/classAccess";
 import { requireTenantMember } from "@/lib/auth/tenantApi";
 import { healStalePreviousYearReportsForClass } from "@/lib/data/classArchives";
 import { getClassInTenant, listClasses } from "@/lib/data/classesDb";
-import { getRoleForTenant } from "@/lib/data/memberships";
+
 import { insertStudent, listImportPupilCandidates, listStudents } from "@/lib/data/students";
-import { logStudentEvent } from "@/lib/data/studentEvents";
+import { queueStudentEvent } from "@/lib/data/studentEvents";
 
 function isUuid(s: string): boolean {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(s);
@@ -16,7 +16,7 @@ export async function GET(req: Request, context: { params: Promise<{ tenantId: s
   if (!isUuid(tenantId)) return NextResponse.json({ error: "Invalid organisation id." }, { status: 400 });
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
-  const role = await getRoleForTenant(gate.email, tenantId);
+  const role = gate.role;
   if (!role) return NextResponse.json({ error: "No access." }, { status: 403 });
   const url = new URL(req.url);
   const classId = url.searchParams.get("classId")?.trim() || "";
@@ -71,7 +71,7 @@ export async function POST(req: Request, context: { params: Promise<{ tenantId: 
   if (!isUuid(tenantId)) return NextResponse.json({ error: "Invalid organisation id." }, { status: 400 });
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
-  const role = await getRoleForTenant(gate.email, tenantId);
+  const role = gate.role;
   if (!role) return NextResponse.json({ error: "No access." }, { status: 403 });
   if (!canAddStudentsToClass({ role })) {
     return NextResponse.json({ error: "You cannot add students to this class." }, { status: 403 });
@@ -130,7 +130,7 @@ export async function POST(req: Request, context: { params: Promise<{ tenantId: 
       gender,
       schoolStudentId: schoolStudentIdRaw,
     });
-    await logStudentEvent({
+    queueStudentEvent({
       tenantId,
       actorEmail: gate.email,
       type: schoolStudentIdRaw ? "enrolled" : "added",

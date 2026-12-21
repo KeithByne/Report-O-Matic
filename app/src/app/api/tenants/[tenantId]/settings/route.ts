@@ -11,7 +11,7 @@ import {
   type TenantPdfLetterheadPatch,
 } from "@/lib/data/tenantPdfLetterhead";
 import { parseLetterheadContactLayout } from "@/lib/pdf/letterheadContact";
-import { getRoleForTenant } from "@/lib/data/memberships";
+
 import { isReportLanguageCode } from "@/lib/i18n/reportLanguages";
 import { parseGradeRubricProfile, type GradeRubricProfile } from "@/lib/gradeRubricProfile";
 import { syncTenantClassesGradeRubricProfile } from "@/lib/data/classesDb";
@@ -86,7 +86,7 @@ export async function PATCH(req: Request, context: { params: Promise<{ tenantId:
   if (!isUuid(tenantId)) return NextResponse.json({ error: "Invalid organisation id." }, { status: 400 });
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
-  const role = await getRoleForTenant(gate.email, tenantId);
+  const role = gate.role;
   if (!role) return NextResponse.json({ error: "No access." }, { status: 403 });
 
   let body: {

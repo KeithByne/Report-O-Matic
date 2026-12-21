@@ -3,10 +3,10 @@ import { canAccessClass } from "@/lib/auth/classAccess";
 import { canUseSchoolRoster } from "@/lib/auth/schoolRoster";
 import { requireTenantMember } from "@/lib/auth/tenantApi";
 import { getClassInTenant } from "@/lib/data/classesDb";
-import { getRoleForTenant } from "@/lib/data/memberships";
+
 import { getSchoolStudentInTenant } from "@/lib/data/schoolStudents";
 import { enrollSchoolStudentInClass } from "@/lib/data/students";
-import { logStudentEvent } from "@/lib/data/studentEvents";
+import { queueStudentEvent } from "@/lib/data/studentEvents";
 
 function isUuid(s: string): boolean {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(s);
@@ -20,7 +20,7 @@ export async function POST(req: Request, context: { params: Promise<{ tenantId: 
   }
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
-  const role = await getRoleForTenant(gate.email, tenantId);
+  const role = gate.role;
   if (!canUseSchoolRoster(role)) {
     return NextResponse.json({ error: "No access to locate students into classes." }, { status: 403 });
   }
@@ -49,7 +49,7 @@ export async function POST(req: Request, context: { params: Promise<{ tenantId: 
     const wasInactive = school.status === "inactive";
     const enrollment = await enrollSchoolStudentInClass({ tenantId, schoolStudentId, classId });
     if (wasInactive) {
-      await logStudentEvent({
+      queueStudentEvent({
         tenantId,
         actorEmail: gate.email,
         type: "reactivated",
@@ -58,7 +58,7 @@ export async function POST(req: Request, context: { params: Promise<{ tenantId: 
         toClassId: classId,
       });
     }
-    await logStudentEvent({
+    queueStudentEvent({
       tenantId,
       actorEmail: gate.email,
       type: "enrolled",

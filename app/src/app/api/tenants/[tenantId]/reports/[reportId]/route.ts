@@ -12,7 +12,7 @@ import {
 } from "@/lib/reportInputs";
 import { getClassInTenant } from "@/lib/data/classesDb";
 import { getSubjectSkillMetricLabels } from "@/lib/data/tenantSubjectMetricLabels";
-import { getRoleForTenant } from "@/lib/data/memberships";
+
 import { getTenantDefaultReportLanguage } from "@/lib/data/tenantLanguage";
 import { getStudentInTenant } from "@/lib/data/students";
 import { translateReportComment } from "@/lib/ai/generateReportDraft";
@@ -36,7 +36,7 @@ export async function GET(_req: Request, context: { params: Promise<{ tenantId: 
   }
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
-  const role = await getRoleForTenant(gate.email, tenantId);
+  const role = gate.role;
   if (!role) return NextResponse.json({ error: "No access." }, { status: 403 });
   try {
     const report = await getReport(tenantId, reportId);
@@ -100,7 +100,7 @@ export async function PATCH(req: Request, context: { params: Promise<{ tenantId:
   }
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
-  const role = await getRoleForTenant(gate.email, tenantId);
+  const role = gate.role;
   if (!role) return NextResponse.json({ error: "No access." }, { status: 403 });
 
   let body: {
@@ -199,7 +199,7 @@ export async function DELETE(_req: Request, context: { params: Promise<{ tenantI
   }
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
-  const role = await getRoleForTenant(gate.email, tenantId);
+  const role = gate.role;
   if (!role) return NextResponse.json({ error: "No access." }, { status: 403 });
 
   const existing = await getReport(tenantId, reportId);

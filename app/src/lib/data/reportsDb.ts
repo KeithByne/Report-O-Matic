@@ -70,19 +70,68 @@ export async function listReportStatsForTenant(
   if (!supabase) return [];
   const { data, error } = await supabase
     .from("reports")
-    .select("student_id, author_email, inputs")
+    .select("student_id, author_email, report_period:inputs->report_period")
     .eq("tenant_id", tenantId)
     .neq("body", "");
   if (error) throw new Error(formatErr(error));
   return (data ?? []).map((r) => {
-    const inputs = parseReportInputs((r as { inputs?: unknown }).inputs);
+    const raw = (r as { report_period?: unknown }).report_period;
+    const period = typeof raw === "string" ? raw.replace(/^"|"$/g, "") : "";
     return {
       student_id: String((r as { student_id?: unknown }).student_id ?? ""),
       author_email: String((r as { author_email?: unknown }).author_email ?? ""),
-      report_period: inputs.report_period ?? null,
+      report_period: period === "first" || period === "second" || period === "third" ? period : null,
       has_body: true,
     };
   });
+}
+
+export type ReportListRow = {
+  id: string;
+  student_id: string;
+  title: string | null;
+  status: "draft" | "final";
+  inputs: ReportInputs;
+  updated_at: string;
+};
+
+const reportListSelect = "id, student_id, title, status, inputs, updated_at";
+
+function listRowFromDb(data: Record<string, unknown>): ReportListRow {
+  return {
+    id: data.id as string,
+    student_id: data.student_id as string,
+    title: (data.title as string | null) ?? null,
+    status: data.status as "draft" | "final",
+    inputs: parseReportInputs(data.inputs),
+    updated_at: data.updated_at as string,
+  };
+}
+
+/** Class list rows: term and status only, without report comment text. */
+export async function listReportSummariesForStudentIds(
+  tenantId: string,
+  studentIds: string[],
+): Promise<ReportListRow[]> {
+  const ids = [...new Set(studentIds.map((id) => id.trim()).filter(Boolean))];
+  if (ids.length === 0) return [];
+  const supabase = getServiceSupabase();
+  if (!supabase) return [];
+
+  const out: ReportListRow[] = [];
+  const chunkSize = 80;
+  for (let i = 0; i < ids.length; i += chunkSize) {
+    const chunk = ids.slice(i, i + chunkSize);
+    const { data, error } = await supabase
+      .from("reports")
+      .select(reportListSelect)
+      .eq("tenant_id", tenantId)
+      .in("student_id", chunk)
+      .order("updated_at", { ascending: false });
+    if (error) throw new Error(formatErr(error));
+    for (const r of data ?? []) out.push(listRowFromDb(r as Record<string, unknown>));
+  }
+  return out;
 }
 
 /** List reports for many students (chunked). Used by class pages to avoid loading the whole school. */

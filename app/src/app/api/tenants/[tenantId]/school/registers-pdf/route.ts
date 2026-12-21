@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireTenantMember } from "@/lib/auth/tenantApi";
 import { listClasses, type ClassRow } from "@/lib/data/classesDb";
-import { getRoleForTenant } from "@/lib/data/memberships";
+
 import { isUiLang } from "@/lib/i18n/uiStrings";
 import { pdfExportResponse } from "@/lib/credits/exportPdf";
 import { mergeRegisterPdfsForClassRows } from "@/lib/pdf/mergeRegistersForClasses";
@@ -36,7 +36,7 @@ export async function GET(req: Request, context: { params: Promise<{ tenantId: s
 
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
-  const role = await getRoleForTenant(gate.email, tenantId);
+  const role = gate.role;
   if (role !== "owner" && role !== "department_head") {
     return NextResponse.json({ error: "Only owners and department heads can download all school registers." }, { status: 403 });
   }

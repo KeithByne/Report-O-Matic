@@ -46,6 +46,9 @@ import { classesListHref, schoolControlPanelHref, timetableHref } from "@/lib/ap
 import { InlinePdfPreviewCard } from "@/components/dashboard/InlinePdfPreviewCard";
 import { ClassWorkspaceGuide } from "@/components/reports/ClassWorkspaceGuide";
 import { ICON_INLINE, ICON_SECTION } from "@/components/ui/iconSizes";
+import type { ClassRowWithTeacherDisplay } from "@/lib/data/classesDb";
+import type { ReportListRow } from "@/lib/data/reportsDb";
+import type { StudentWithClass } from "@/lib/data/students";
 import type { RomRole } from "@/lib/data/memberships";
 import { CLASS_SETTINGS_SAVED_EVENT, type ClassSettingsSavedDetail } from "@/lib/appEvents";
 import { scrollPanelContentTopIntoView } from "@/lib/ui/scrollPanelContentIntoView";
@@ -148,6 +151,9 @@ type Props = {
   /** From URL `?student=uuid` (e.g. back from a report): scroll to and highlight that pupil in the list. */
   initialFocusStudentId?: string | null;
   creditBalance?: number;
+  initialClass?: ClassRowWithTeacherDisplay | null;
+  initialStudents?: StudentWithClass[];
+  initialReports?: ReportListRow[];
 };
 
 function formatTeacherNameParts(first: string | null | undefined, last: string | null | undefined): string | null {
@@ -175,6 +181,9 @@ export function ClassWorkspace({
   initialOpenPanel,
   initialFocusStudentId,
   creditBalance = 1,
+  initialClass = null,
+  initialStudents,
+  initialReports,
 }: Props) {
   const { t, lang: uiLang } = useUiLanguage();
   const router = useRouter();
@@ -185,14 +194,14 @@ export function ClassWorkspace({
   const batchBase = `${base}/classes/${encodeURIComponent(classId)}/pdf-batch`;
   const [batchTermFilter, setBatchTermFilter] = useState<ReportPeriod>("first");
 
-  const [detail, setDetail] = useState<ClassDetail | null>(null);
+  const [detail, setDetail] = useState<ClassDetail | null>(initialClass);
   /** From the class record only (chosen upstream on the classes card); not editable in this form. */
   const classGradeRubric = useMemo(
     () => parseGradeRubricProfile(detail?.grade_rubric_profile, "language"),
     [detail?.grade_rubric_profile],
   );
-  const [students, setStudents] = useState<Student[]>([]);
-  const [reports, setReports] = useState<Report[]>([]);
+  const [students, setStudents] = useState<Student[]>(initialStudents ?? []);
+  const [reports, setReports] = useState<Report[]>(initialReports ?? []);
 
   const classBulkPdfGate = useMemo(() => {
     if (students.length === 0) {
@@ -227,19 +236,27 @@ export function ClassWorkspace({
   }, [students.length, detail?.active_weekdays, t]);
 
   const [cName, setCName] = useState(initialClassName);
-  const [scholasticYear, setScholasticYear] = useState("");
-  const [cefr, setCefr] = useState("");
-  const [defLang, setDefLang] = useState<ReportLanguageCode>("en");
-  const [defNewReportKind, setDefNewReportKind] = useState<ReportKind>("standard");
-  const [defNewReportPeriod, setDefNewReportPeriod] = useState<ReportPeriod>("first");
-  const [assignTeacher, setAssignTeacher] = useState("");
+  const [scholasticYear, setScholasticYear] = useState(initialClass?.scholastic_year?.trim() ?? "");
+  const [cefr, setCefr] = useState(initialClass?.cefr_level ?? "");
+  const [defLang, setDefLang] = useState<ReportLanguageCode>(
+    (initialClass?.default_output_language as ReportLanguageCode) || "en",
+  );
+  const [defNewReportKind, setDefNewReportKind] = useState<ReportKind>(
+    initialClass?.default_new_report_kind === "short_course" ? "short_course" : "standard",
+  );
+  const [defNewReportPeriod, setDefNewReportPeriod] = useState<ReportPeriod>(
+    initialClass?.default_new_report_period === "second" || initialClass?.default_new_report_period === "third"
+      ? initialClass.default_new_report_period
+      : "first",
+  );
+  const [assignTeacher, setAssignTeacher] = useState(initialClass?.assigned_teacher_email?.trim() ?? "");
   const [teachers, setTeachers] = useState<TeacherOption[]>([]);
   const [allClasses, setAllClasses] = useState<ClassListRow[]>([]);
   const [timetableRoomCount, setTimetableRoomCount] = useState<number>(1);
   const [timetablePeriodsAm, setTimetablePeriodsAm] = useState(4);
   const [timetablePeriodsPm, setTimetablePeriodsPm] = useState(4);
   const [lessonPeriodSelect, setLessonPeriodSelect] = useState("");
-  const [defSubject, setDefSubject] = useState("");
+  const [defSubject, setDefSubject] = useState(initialClass?.default_subject ?? "");
   const [customSubjectRows, setCustomSubjectRows] = useState<
     { name: string; rubric_profile: GradeRubricProfile }[]
   >([]);
@@ -249,7 +266,11 @@ export function ClassWorkspace({
   const [moveToClassId, setMoveToClassId] = useState("");
 
   /** Mon→Sun order; avoids Set + ensures PATCH/GET stay aligned. */
-  const [activeDays, setActiveDays] = useState<WeekdayKey[]>([]);
+  const [activeDays, setActiveDays] = useState<WeekdayKey[]>(() => {
+    const aw = Array.isArray(initialClass?.active_weekdays) ? initialClass.active_weekdays : [];
+    const keySet = new Set(aw.map((x) => (typeof x === "string" ? x.trim().toLowerCase() : "")).filter(isWeekdayKey));
+    return WEEKDAY_KEYS.filter((k) => keySet.has(k));
+  });
 
   const loadClassRequestId = useRef(0);
   const didScrollToFocusStudent = useRef(false);
@@ -350,9 +371,9 @@ export function ClassWorkspace({
   }, [base, canManageClassSettings, t]);
 
   useEffect(() => {
-    if (!canManageClassSettings) return;
+    if (!canManageClassSettings || openClassPanel !== "settings") return;
     void loadSubjectAccountOptions();
-  }, [canManageClassSettings, loadSubjectAccountOptions]);
+  }, [canManageClassSettings, loadSubjectAccountOptions, openClassPanel]);
 
   useEffect(() => {
     if (!cefr.trim()) return;
@@ -594,11 +615,13 @@ export function ClassWorkspace({
   }, [base, classId, t]);
 
   useEffect(() => {
+    if (initialClass) return;
     void loadClass();
-  }, [loadClass]);
+  }, [initialClass, loadClass]);
 
   useEffect(() => {
     if (viewerRole !== "owner" && viewerRole !== "department_head") return;
+    if (openClassPanel !== "settings") return;
     void (async () => {
       try {
         const res = await fetch(`${base}/members`);
@@ -620,10 +643,11 @@ export function ClassWorkspace({
         /* ignore */
       }
     })();
-  }, [base, viewerRole]);
+  }, [base, openClassPanel, viewerRole]);
 
   useEffect(() => {
     if (viewerRole !== "owner" && viewerRole !== "department_head") return;
+    if (openClassPanel !== "settings" && studentPanelAction !== "move") return;
     void (async () => {
       try {
         const res = await fetch(`${base}/classes`);
@@ -635,15 +659,17 @@ export function ClassWorkspace({
         /* ignore */
       }
     })();
-  }, [base, viewerRole]);
+  }, [base, openClassPanel, studentPanelAction, viewerRole]);
 
   useEffect(() => {
+    if (initialStudents) return;
     void refreshStudents();
-  }, [refreshStudents]);
+  }, [initialStudents, refreshStudents]);
 
   useEffect(() => {
+    if (studentPanelAction !== "add" && (viewerRole === "owner" || viewerRole === "department_head")) return;
     void refreshOrgStudents();
-  }, [refreshOrgStudents]);
+  }, [refreshOrgStudents, studentPanelAction, viewerRole]);
 
   const canManageStudents = viewerRole === "owner" || viewerRole === "department_head";
 
@@ -826,8 +852,17 @@ export function ClassWorkspace({
       setNewFirst("");
       setNewLast("");
       setNewGender("");
-      await refreshStudents();
-      await refreshOrgStudents();
+      const created = data.student as Student | undefined;
+      if (created?.id) {
+        setStudents((prev) =>
+          [...prev.filter((s) => s.id !== created.id), created].sort((a, b) =>
+            a.display_name.localeCompare(b.display_name, undefined, { sensitivity: "base" }),
+          ),
+        );
+      } else {
+        await refreshStudents();
+      }
+      void refreshOrgStudents();
     } catch (e: unknown) {
       alert(e instanceof Error ? e.message : t("common.failed"));
     } finally {
@@ -870,7 +905,6 @@ export function ClassWorkspace({
       }
       if (!res.ok) throw new Error(data.error || t("common.failed"));
       const rep = data.report as { id: string };
-      await refreshStudents();
       router.push(`/reports/${tenantId}/classes/${classId}/reports/${rep.id}`);
     } catch (e: unknown) {
       alert(e instanceof Error ? e.message : t("common.failed"));

@@ -46,7 +46,27 @@ export function DashboardRosterTable({ tenantId, viewerRole, viewerEmail, roster
     setEditingNameForEmail(null);
   }, [rosterVersion]);
 
-  const statsByTeacher = new Map(teacherStats.map((s) => [s.email.trim().toLowerCase(), s] as const));
+  const [liveStats, setLiveStats] = useState(teacherStats);
+  useEffect(() => {
+    setLiveStats(teacherStats);
+  }, [teacherStats]);
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const res = await fetch(`/api/tenants/${encodeURIComponent(tenantId)}/teacher-stats`);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || cancelled || !Array.isArray(data.stats)) return;
+        setLiveStats(data.stats as TeacherStats[]);
+      } catch {
+        /* roster stays usable without the figures */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [tenantId]);
+  const statsByTeacher = new Map(liveStats.map((s) => [s.email.trim().toLowerCase(), s] as const));
 
   function memberRoleLabel(role: RomRole): string {
     switch (role) {

@@ -3,8 +3,8 @@ import { canAccessClass } from "@/lib/auth/classAccess";
 import { requireTenantMember } from "@/lib/auth/tenantApi";
 import { getClassInTenant, listClasses } from "@/lib/data/classesDb";
 import { getTenantDefaultReportLanguage } from "@/lib/data/tenantLanguage";
-import { getRoleForTenant } from "@/lib/data/memberships";
-import { insertReport, listReportsForStudentIds, listReportsForTenant } from "@/lib/data/reportsDb";
+
+import { insertReport, listReportSummariesForStudentIds, listReportsForTenant } from "@/lib/data/reportsDb";
 import { getStudentInTenant, listStudents } from "@/lib/data/students";
 import { isReportLanguageCode } from "@/lib/i18n/reportLanguages";
 import { listTenantCustomSubjects, rubricMapFromCustomSubjects } from "@/lib/data/tenantCustomSubjects";
@@ -25,7 +25,7 @@ export async function GET(req: Request, context: { params: Promise<{ tenantId: s
   if (!isUuid(tenantId)) return NextResponse.json({ error: "Invalid organisation id." }, { status: 400 });
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
-  const role = await getRoleForTenant(gate.email, tenantId);
+  const role = gate.role;
   if (!role) return NextResponse.json({ error: "No access." }, { status: 403 });
 
   const url = new URL(req.url);
@@ -40,7 +40,7 @@ export async function GET(req: Request, context: { params: Promise<{ tenantId: s
         return NextResponse.json({ error: "You do not have access to this class." }, { status: 403 });
       }
       const classStudents = await listStudents(tenantId, classId);
-      reports = await listReportsForStudentIds(
+      reports = await listReportSummariesForStudentIds(
         tenantId,
         classStudents.map((s) => s.id),
       );
@@ -68,7 +68,7 @@ export async function POST(req: Request, context: { params: Promise<{ tenantId: 
   if (!isUuid(tenantId)) return NextResponse.json({ error: "Invalid organisation id." }, { status: 400 });
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
-  const role = await getRoleForTenant(gate.email, tenantId);
+  const role = gate.role;
   if (!role) return NextResponse.json({ error: "No access." }, { status: 403 });
 
   let body: {

@@ -3,7 +3,7 @@ import { requireTenantMember } from "@/lib/auth/tenantApi";
 import { listClasses } from "@/lib/data/classesDb";
 import { downloadTenantLetterheadLogoForPdf } from "@/lib/data/tenantLetterheadLogo";
 import { getTenantPdfLetterhead } from "@/lib/data/tenantPdfLetterhead";
-import { getRoleForTenant, getTenantName, listMembersForTenant } from "@/lib/data/memberships";
+import { getTenantName, listMembersForTenant } from "@/lib/data/memberships";
 import { getTimetableSettings, listTimetableSlots, type TimetableSettings } from "@/lib/data/timetableDb";
 import { schoolWeekdaysToSortedDayIndexes } from "@/lib/timetable/timetableSchoolWeekdays";
 import { isUiLang, translate, type UiLang } from "@/lib/i18n/uiStrings";
@@ -48,7 +48,7 @@ export async function GET(req: Request, context: { params: Promise<{ tenantId: s
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
 
-  const role = await getRoleForTenant(gate.email, tenantId);
+  const role = gate.role;
   if (!role) return NextResponse.json({ error: "No access." }, { status: 403 });
 
   const url = new URL(req.url);

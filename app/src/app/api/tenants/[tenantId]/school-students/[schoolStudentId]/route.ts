@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
 import { canManageSchoolRoster } from "@/lib/auth/schoolRoster";
 import { requireTenantMember } from "@/lib/auth/tenantApi";
-import { getRoleForTenant } from "@/lib/data/memberships";
+
 import {
   getSchoolStudentInTenant,
   inactivateSchoolStudent,
   purgeSchoolStudent,
   updateSchoolStudent,
 } from "@/lib/data/schoolStudents";
-import { logStudentEvent } from "@/lib/data/studentEvents";
+import { queueStudentEvent } from "@/lib/data/studentEvents";
 import type { Gender } from "@/lib/data/students";
 
 function isUuid(s: string): boolean {
@@ -26,7 +26,7 @@ export async function PATCH(req: Request, context: { params: Promise<{ tenantId:
   }
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
-  const role = await getRoleForTenant(gate.email, tenantId);
+  const role = gate.role;
   if (!canManageSchoolRoster(role)) {
     return NextResponse.json({ error: "Only owners and department heads can edit the school student list." }, { status: 403 });
   }
@@ -71,7 +71,7 @@ export async function DELETE(
   }
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
-  const role = await getRoleForTenant(gate.email, tenantId);
+  const role = gate.role;
   if (!canManageSchoolRoster(role)) {
     return NextResponse.json(
       { error: "Only owners and department heads can archive or erase students." },
@@ -92,7 +92,7 @@ export async function DELETE(
           { status: 400 },
         );
       }
-      await logStudentEvent({
+      queueStudentEvent({
         tenantId,
         actorEmail: gate.email,
         type: "deleted",
@@ -106,7 +106,7 @@ export async function DELETE(
       return NextResponse.json({ error: "Student is not on the active list." }, { status: 400 });
     }
     await inactivateSchoolStudent({ tenantId, schoolStudentId, actorEmail: gate.email });
-    await logStudentEvent({
+    queueStudentEvent({
       tenantId,
       actorEmail: gate.email,
       type: "inactivated",

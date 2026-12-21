@@ -4,7 +4,7 @@ import type { ReportLanguageCode } from "@/lib/i18n/reportLanguages";
 import { isReportLanguageCode } from "@/lib/i18n/reportLanguages";
 import { isValidClassLevelForRubric } from "@/lib/classLevel";
 import { getTenantDefaultGradeRubricProfile, insertClass, listClasses } from "@/lib/data/classesDb";
-import { getRoleForTenant } from "@/lib/data/memberships";
+
 import { mergeTenantCustomSubjectEntries } from "@/lib/data/tenantCustomSubjects";
 import { parseGradeRubricProfile } from "@/lib/gradeRubricProfile";
 import { resolveDefaultSubjectInputToStorage } from "@/lib/subjectFormResolve";
@@ -20,7 +20,7 @@ export async function GET(_req: Request, context: { params: Promise<{ tenantId: 
   if (!isUuid(tenantId)) return NextResponse.json({ error: "Invalid organisation id." }, { status: 400 });
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
-  const role = await getRoleForTenant(gate.email, tenantId);
+  const role = gate.role;
   if (!role) return NextResponse.json({ error: "No access." }, { status: 403 });
   try {
     const classes = await listClasses(tenantId, { viewerRole: role, viewerEmail: gate.email });
@@ -51,7 +51,7 @@ export async function POST(req: Request, context: { params: Promise<{ tenantId: 
   if (!isUuid(tenantId)) return NextResponse.json({ error: "Invalid organisation id." }, { status: 400 });
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
-  const inviterRole = await getRoleForTenant(gate.email, tenantId);
+  const inviterRole = gate.role;
   if (!inviterRole) return NextResponse.json({ error: "No access." }, { status: 403 });
   if (inviterRole === "teacher") {
     return NextResponse.json({ error: "Only owners and department heads can create classes." }, { status: 403 });

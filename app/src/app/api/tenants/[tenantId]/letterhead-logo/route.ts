@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireTenantMember } from "@/lib/auth/tenantApi";
-import { getRoleForTenant } from "@/lib/data/memberships";
+
 import {
   downloadTenantLetterheadLogo,
   letterheadLogoObjectPath,
@@ -58,7 +58,7 @@ export async function POST(req: Request, context: { params: Promise<{ tenantId: 
   if (!isUuid(tenantId)) return NextResponse.json({ error: "Invalid organisation id." }, { status: 400 });
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
-  const role = await getRoleForTenant(gate.email, tenantId);
+  const role = gate.role;
   if (role !== "owner") {
     return NextResponse.json({ error: "Only the account owner can upload a letterhead logo." }, { status: 403 });
   }
@@ -121,7 +121,7 @@ export async function DELETE(_req: Request, context: { params: Promise<{ tenantI
   if (!isUuid(tenantId)) return NextResponse.json({ error: "Invalid organisation id." }, { status: 400 });
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
-  const role = await getRoleForTenant(gate.email, tenantId);
+  const role = gate.role;
   if (role !== "owner") {
     return NextResponse.json({ error: "Only the account owner can remove the letterhead logo." }, { status: 403 });
   }

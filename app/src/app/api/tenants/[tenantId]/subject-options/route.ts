@@ -7,7 +7,7 @@ import {
   renameTenantCustomSubjectName,
 } from "@/lib/data/tenantCustomSubjects";
 import { parseGradeRubricProfile } from "@/lib/gradeRubricProfile";
-import { getRoleForTenant } from "@/lib/data/memberships";
+
 
 function isUuid(s: string): boolean {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(s);
@@ -18,7 +18,7 @@ export async function GET(_req: Request, context: { params: Promise<{ tenantId: 
   if (!isUuid(tenantId)) return NextResponse.json({ error: "Invalid organisation id." }, { status: 400 });
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
-  const role = await getRoleForTenant(gate.email, tenantId);
+  const role = gate.role;
   if (!role) return NextResponse.json({ error: "No access." }, { status: 403 });
   if (role !== "owner" && role !== "department_head") {
     return NextResponse.json({ error: "Only owners and department heads can load subject options." }, { status: 403 });
@@ -41,7 +41,7 @@ export async function PATCH(req: Request, context: { params: Promise<{ tenantId:
   if (!isUuid(tenantId)) return NextResponse.json({ error: "Invalid organisation id." }, { status: 400 });
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
-  const role = await getRoleForTenant(gate.email, tenantId);
+  const role = gate.role;
   if (!role) return NextResponse.json({ error: "No access." }, { status: 403 });
   if (!requireLead(role)) {
     return NextResponse.json({ error: "Only owners and department heads can rename subjects." }, { status: 403 });
@@ -77,7 +77,7 @@ export async function DELETE(req: Request, context: { params: Promise<{ tenantId
   if (!isUuid(tenantId)) return NextResponse.json({ error: "Invalid organisation id." }, { status: 400 });
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
-  const role = await getRoleForTenant(gate.email, tenantId);
+  const role = gate.role;
   if (!role) return NextResponse.json({ error: "No access." }, { status: 403 });
   if (!requireLead(role)) {
     return NextResponse.json({ error: "Only owners and department heads can delete subjects." }, { status: 403 });

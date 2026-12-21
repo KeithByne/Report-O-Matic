@@ -5,9 +5,11 @@ import { verifySession } from "@/lib/auth/session";
 import { ClassWorkspace } from "@/components/reports/ClassWorkspace";
 import { ReportCreditsFloatingBanner } from "@/components/credits/ReportCreditsFloatingBanner";
 import { ReportsFlowHeader } from "@/components/layout/ReportsFlowHeader";
-import { getClassInTenant } from "@/lib/data/classesDb";
+import { enrichClassWithAssignedTeacherDisplay, getClassInTenant } from "@/lib/data/classesDb";
 import { getRoleForTenant, getTenantName } from "@/lib/data/memberships";
 import { getTenantCreditBalance } from "@/lib/data/credits";
+import { listReportSummariesForStudentIds } from "@/lib/data/reportsDb";
+import { listStudents } from "@/lib/data/students";
 import { formatDisplayNameFromProfile, getProfileForEmail } from "@/lib/data/userProfile";
 
 function isUuid(s: string): boolean {
@@ -52,6 +54,15 @@ export default async function ClassReportsPage({
     redirect(`/reports/${tenantId}`);
   }
 
+  const [detail, students] = await Promise.all([
+    enrichClassWithAssignedTeacherDisplay(tenantId, cls),
+    listStudents(tenantId, classId),
+  ]);
+  const reports = await listReportSummariesForStudentIds(
+    tenantId,
+    students.map((s) => s.id),
+  );
+
   const schoolName = tenantName || "School";
   const userDisplayName = formatDisplayNameFromProfile(profile);
 
@@ -76,6 +87,9 @@ export default async function ClassReportsPage({
           initialOpenPanel={initialOpenPanel}
           initialFocusStudentId={studentIdFromUrl}
           creditBalance={creditBalance}
+          initialClass={detail}
+          initialStudents={students}
+          initialReports={reports}
         />
       </main>
       <ReportCreditsFloatingBanner

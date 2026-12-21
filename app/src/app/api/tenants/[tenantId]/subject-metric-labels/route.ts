@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireTenantMember } from "@/lib/auth/tenantApi";
 import { parseClassMetricLabelOverrides } from "@/lib/classMetricLabels";
-import { getRoleForTenant } from "@/lib/data/memberships";
+
 import { getTenantSubjectMetricLabelsMap, setSubjectSkillMetricLabels } from "@/lib/data/tenantSubjectMetricLabels";
 import { resolveDefaultSubjectInputToStorage } from "@/lib/subjectFormResolve";
 
@@ -14,7 +14,7 @@ export async function GET(_req: Request, context: { params: Promise<{ tenantId: 
   if (!isUuid(tenantId)) return NextResponse.json({ error: "Invalid organisation id." }, { status: 400 });
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
-  const role = await getRoleForTenant(gate.email, tenantId);
+  const role = gate.role;
   if (!role) return NextResponse.json({ error: "No access." }, { status: 403 });
   if (role !== "owner" && role !== "department_head") {
     return NextResponse.json({ error: "Only owners and department heads can load subject grade titles." }, { status: 403 });
@@ -33,7 +33,7 @@ export async function PUT(req: Request, context: { params: Promise<{ tenantId: s
   if (!isUuid(tenantId)) return NextResponse.json({ error: "Invalid organisation id." }, { status: 400 });
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
-  const role = await getRoleForTenant(gate.email, tenantId);
+  const role = gate.role;
   if (!role) return NextResponse.json({ error: "No access." }, { status: 403 });
   if (role !== "owner" && role !== "department_head") {
     return NextResponse.json({ error: "Only owners and department heads can save subject grade titles." }, { status: 403 });

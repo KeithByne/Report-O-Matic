@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { canDeleteSchool } from "@/lib/auth/resourceDelete";
 import { requireTenantMember } from "@/lib/auth/tenantApi";
-import { deleteTenantById, getRoleForTenant } from "@/lib/data/memberships";
+import { deleteTenantById } from "@/lib/data/memberships";
 
 function isUuid(s: string): boolean {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(s);
@@ -14,7 +14,7 @@ export async function DELETE(_req: Request, context: { params: Promise<{ tenantI
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
 
-  const role = await getRoleForTenant(gate.email, tenantId);
+  const role = gate.role;
   if (!role) return NextResponse.json({ error: "No access." }, { status: 403 });
   if (!canDeleteSchool(role)) {
     return NextResponse.json({ error: "Only the account owner can delete a school." }, { status: 403 });

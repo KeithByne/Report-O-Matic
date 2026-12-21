@@ -13,7 +13,7 @@ import {
 } from "@/lib/data/classesDb";
 import { syncReportsLanguagesAfterClassOutputDefaultChange } from "@/lib/data/reportsDb";
 import { syncUnallocatedActiveToInactive } from "@/lib/data/schoolStudents";
-import { getRoleForTenant } from "@/lib/data/memberships";
+
 import type { ReportLanguageCode } from "@/lib/i18n/reportLanguages";
 import { isReportLanguageCode } from "@/lib/i18n/reportLanguages";
 import { mergeTenantCustomSubjectEntries } from "@/lib/data/tenantCustomSubjects";
@@ -46,7 +46,7 @@ export async function GET(_req: Request, context: { params: Promise<{ tenantId: 
   }
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
-  const role = await getRoleForTenant(gate.email, tenantId);
+  const role = gate.role;
   if (!role) return NextResponse.json({ error: "No access." }, { status: 403 });
   try {
     let klass = await getClassInTenant(tenantId, classId);
@@ -54,13 +54,17 @@ export async function GET(_req: Request, context: { params: Promise<{ tenantId: 
     if (!canAccessClass({ role, viewerEmail: gate.email, klass })) {
       return NextResponse.json({ error: "You do not have access to this class." }, { status: 403 });
     }
-    try {
-      klass = await alignClassGradeRubricWithTenantIfNeeded(tenantId, klass);
-    } catch {
-      /* keep klass as loaded; avoid blocking class page if repair fails */
-    }
-    const withNames = await enrichClassWithAssignedTeacherDisplay(tenantId, klass);
-    return NextResponse.json({ class: withNames });
+    const [aligned, withNames] = await Promise.all([
+      alignClassGradeRubricWithTenantIfNeeded(tenantId, klass).catch(() => klass),
+      enrichClassWithAssignedTeacherDisplay(tenantId, klass),
+    ]);
+    return NextResponse.json({
+      class: {
+        ...aligned,
+        assigned_teacher_first_name: withNames.assigned_teacher_first_name,
+        assigned_teacher_last_name: withNames.assigned_teacher_last_name,
+      },
+    });
   } catch (e: unknown) {
     const msg = e instanceof Error ? e.message : "Failed to load class.";
     return NextResponse.json({ error: msg }, { status: 500 });
@@ -74,7 +78,7 @@ export async function PATCH(req: Request, context: { params: Promise<{ tenantId:
   }
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
-  const role = await getRoleForTenant(gate.email, tenantId);
+  const role = gate.role;
   if (!role) return NextResponse.json({ error: "No access." }, { status: 403 });
 
   let body: Record<string, unknown>;
@@ -335,7 +339,7 @@ export async function DELETE(_req: Request, context: { params: Promise<{ tenantI
   }
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
-  const role = await getRoleForTenant(gate.email, tenantId);
+  const role = gate.role;
   if (!role) return NextResponse.json({ error: "No access." }, { status: 403 });
   if (!canDeleteClass(role)) {
     return NextResponse.json({ error: "Only owners and department heads can delete classes." }, { status: 403 });

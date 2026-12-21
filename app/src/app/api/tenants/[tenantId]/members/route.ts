@@ -2,14 +2,7 @@ import { NextResponse } from "next/server";
 import { canEditMemberDisplayName, canRemoveMember, canToggleDepartmentHeadTeacher } from "@/lib/auth/memberDeletePolicy";
 import { requireTenantMember } from "@/lib/auth/tenantApi";
 import type { RomRole } from "@/lib/data/memberships";
-import {
-  deleteMembershipForEmail,
-  getMembershipRoleForEmail,
-  getRoleForTenant,
-  listMembersForTenant,
-  setMembershipDisplayNameForTenant,
-  setMembershipRoleForTenant,
-} from "@/lib/data/memberships";
+import { deleteMembershipForEmail, getMembershipRoleForEmail, listMembersForTenant, setMembershipDisplayNameForTenant, setMembershipRoleForTenant } from "@/lib/data/memberships";
 
 function isUuid(s: string): boolean {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(s);
@@ -22,7 +15,7 @@ export async function GET(_req: Request, context: { params: Promise<{ tenantId: 
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
 
-  const role = await getRoleForTenant(gate.email, tenantId);
+  const role = gate.role;
   if (!role || (role !== "owner" && role !== "department_head")) {
     return NextResponse.json({ error: "Only owners and department heads can view the full team list." }, { status: 403 });
   }
@@ -54,7 +47,7 @@ export async function PATCH(req: Request, context: { params: Promise<{ tenantId:
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
 
-  const actorRole = await getRoleForTenant(gate.email, tenantId);
+  const actorRole = gate.role;
   if (!actorRole) return NextResponse.json({ error: "No access." }, { status: 403 });
 
   let body: { user_email?: unknown; role?: unknown; first_name?: unknown; last_name?: unknown };
@@ -129,7 +122,7 @@ export async function DELETE(req: Request, context: { params: Promise<{ tenantId
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
 
-  const actorRole = await getRoleForTenant(gate.email, tenantId);
+  const actorRole = gate.role;
   if (!actorRole) return NextResponse.json({ error: "No access." }, { status: 403 });
 
   let body: { user_email?: unknown };

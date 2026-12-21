@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireTenantMember } from "@/lib/auth/tenantApi";
-import { getRoleForTenant, getTenantName, listMembersForTenant } from "@/lib/data/memberships";
+import { getTenantName, listMembersForTenant } from "@/lib/data/memberships";
 import { listClasses } from "@/lib/data/classesDb";
 import { listStudents } from "@/lib/data/students";
 import { listReportsForTenant } from "@/lib/data/reportsDb";
@@ -29,7 +29,7 @@ export async function GET(_req: Request, context: { params: Promise<{ tenantId: 
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
 
-  const role = await getRoleForTenant(gate.email, tenantId);
+  const role = gate.role;
   if (role !== "owner") {
     return NextResponse.json({ error: "Only organisation owners can export full school data." }, { status: 403 });
   }

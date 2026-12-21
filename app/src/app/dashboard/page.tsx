@@ -10,7 +10,7 @@ import {
 } from "@/lib/data/memberships";
 import { getOwnerCreditBalance, getTenantCreditBalance } from "@/lib/data/credits";
 import { formatDisplayNameFromProfile, getProfileForEmail } from "@/lib/data/userProfile";
-import { getTeacherStatsForTenant, getTenantSummaryStats, type TeacherStats, type TenantSummaryStats } from "@/lib/data/tenantDashboardStats";
+import { getTenantSummaryStats, type TenantSummaryStats } from "@/lib/data/tenantDashboardStats";
 import { isCardPaymentsEnabled } from "@/lib/payments/enabled";
 
 function isUuid(s: string): boolean {
@@ -74,19 +74,6 @@ export default async function DashboardPage({
   const rosterByTenant: Record<string, TenantMemberRow[]> = Object.fromEntries(rosterEntries);
   const summaryByTenant: Record<string, TenantSummaryStats> = Object.fromEntries(summaryEntries);
 
-  let teacherStatsByTenant: Record<string, TeacherStats[]> = {};
-  try {
-    const entries = await Promise.all(
-      rosterTenantIds.map(async (tid) => {
-        const roster = rosterByTenant[tid] ?? [];
-        return [tid, await getTeacherStatsForTenant({ tenantId: tid, roster })] as const;
-      }),
-    );
-    teacherStatsByTenant = Object.fromEntries(entries);
-  } catch {
-    teacherStatsByTenant = {};
-  }
-
   const userDisplayName = formatDisplayNameFromProfile(profile);
 
   const sp = searchParams ? await searchParams : {};
@@ -115,7 +102,7 @@ export default async function DashboardPage({
       memberships={memberships}
       rosterByTenant={rosterByTenant}
       summaryByTenant={summaryByTenant}
-      teacherStatsByTenant={teacherStatsByTenant}
+      teacherStatsByTenant={{}}
       ownerReportCredits={ownerReportCredits}
       reportCreditBalance={reportCreditBalance}
       firstOwnerTenantId={firstOwnerTenantId}

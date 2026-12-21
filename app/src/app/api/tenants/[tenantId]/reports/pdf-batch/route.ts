@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireTenantMember } from "@/lib/auth/tenantApi";
-import { getRoleForTenant, getTenantName } from "@/lib/data/memberships";
+import { getTenantName } from "@/lib/data/memberships";
 import { listClasses } from "@/lib/data/classesDb";
 import { listReportsForTenant, type ReportRow } from "@/lib/data/reportsDb";
 import { resolveGradeRubricForTenantReport } from "@/lib/data/resolveGradeRubricForTenantReport";
@@ -104,7 +104,7 @@ export async function GET(req: Request, context: { params: Promise<{ tenantId: s
 
   const gate = await requireTenantMember(tenantId);
   if (!gate.ok) return gate.res;
-  const role = await getRoleForTenant(gate.email, tenantId);
+  const role = gate.role;
   if (!role) return NextResponse.json({ error: "No access." }, { status: 403 });
 
   const url = new URL(req.url);
