@@ -27,7 +27,7 @@ Living notes for hosting, DNS, and email. Update this when infrastructure change
 - GitHub: `KeithByne/Report-O-Matic` → `main` deploys production.
 - Public URL: `https://report-o-matic.online` (and `www` if configured).
 - Cron: `app/vercel.json` → `/api/cron/account-housekeeping` daily 06:00 UTC (`CRON_SECRET` required).
-- Function region (checked 2026-12-21): live requests arrive at the Paris edge (`cdg1`) and the serverless functions run in Washington (`iad1`). Pin functions to the same region as the Supabase project before changing this. Do not guess the database region.
+- Function region: `dub1` (Dublin), set in `app/vercel.json`, to sit beside the Supabase database in West EU (Ireland), `eu-west-1`.
 
 ### Namecheap (registrar + DNS for ROM)
 
@@ -57,7 +57,7 @@ Living notes for hosting, DNS, and email. Update this when infrastructure change
 
 | Variable | Purpose |
 |----------|---------|
-| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Database |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Database. Project URL is `https://lnetgkpjjkmllllihrohn.supabase.co` (West EU / Ireland) |
 | `RESEND_API_KEY` | Send OTP, invites, low-credit mail |
 | `ROM_FROM_EMAIL` | Plain sender, e.g. `security@report-o-matic.online` |
 | `ROM_FROM_DISPLAY_NAME` | Optional, e.g. `Report-O-Matic` |

@@ -22,7 +22,7 @@ Read this file at the start of infrastructure, billing, or go-live work. Details
 | Piece | Status |
 |-------|--------|
 | App | Vercel → `https://report-o-matic.online` (GitHub `KeithByne/Report-O-Matic`, branch `main`) |
-| Database | Supabase — run migrations in `supabase/migrations/` in order |
+| Database | Supabase `https://lnetgkpjjkmllllihrohn.supabase.co` — West EU (Ireland), `eu-west-1`. Vercel functions run in Dublin (`dub1`). Run migrations in `supabase/migrations/` in order |
 | Outbound email | Resend from `security@report-o-matic.online` |
 | Inbound email | Namecheap Private Email → `support@`, `privacy@`, `admin@` |
 | Sign-in | Password + Cloudflare Turnstile |
