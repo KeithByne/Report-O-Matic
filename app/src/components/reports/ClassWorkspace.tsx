@@ -468,7 +468,10 @@ export function ClassWorkspace({
       let periodsPm = 4;
       let classSlots: TimetableSlotLite[] = [];
       let roomCount = 1;
+      const needsTimetable =
+        openClassPanel === "settings" && (viewerRole === "owner" || viewerRole === "department_head");
       try {
+        if (!needsTimetable) throw new Error("skip");
         const ttRes = await fetch(`${base}/timetable`, { cache: "no-store" });
         const ttData = await ttRes.json().catch(() => ({}));
         if (ttRes.ok) {
@@ -542,7 +545,7 @@ export function ClassWorkspace({
       if (reqId !== loadClassRequestId.current) return;
       setLoadError(e instanceof Error ? e.message : t("class.errLoadClass"));
     }
-  }, [base, classId, t, uiLang, viewerRole]);
+  }, [base, classId, openClassPanel, t, uiLang, viewerRole]);
 
   useEffect(() => {
     if (openClassPanel === "settings") void loadClass();
@@ -769,7 +772,6 @@ export function ClassWorkspace({
           }),
         );
       }
-      router.refresh();
     } catch (e: unknown) {
       alert(e instanceof Error ? e.message : t("common.failed"));
     } finally {
@@ -791,7 +793,6 @@ export function ClassWorkspace({
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || t("common.failed"));
       await loadClass();
-      router.refresh();
     } catch (e: unknown) {
       alert(e instanceof Error ? e.message : t("common.failed"));
       await loadClass();
@@ -841,7 +842,6 @@ export function ClassWorkspace({
     });
     void refreshStudents();
     void refreshOrgStudents();
-    router.refresh();
   }
 
   async function createReport(studentId: string, studentDisplayName: string) {
@@ -918,9 +918,8 @@ export function ClassWorkspace({
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || t("common.failed"));
       setEditingStudentId((id) => (id === studentId ? null : id));
-      await refreshStudents();
-      await refreshOrgStudents();
-      router.refresh();
+      setStudents((prev) => prev.filter((s) => s.id !== studentId));
+      void refreshOrgStudents();
     } catch (e: unknown) {
       alert(e instanceof Error ? e.message : t("common.failed"));
     } finally {
@@ -962,9 +961,17 @@ export function ClassWorkspace({
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || t("common.failed"));
       setEditingStudentId(null);
-      await refreshStudents();
-      await refreshOrgStudents();
-      router.refresh();
+      const updated = data.student as Student | undefined;
+      if (updated?.id) {
+        setStudents((prev) =>
+          prev
+            .map((s) => (s.id === updated.id ? { ...s, ...updated } : s))
+            .sort((a, b) => a.display_name.localeCompare(b.display_name, undefined, { sensitivity: "base" })),
+        );
+      } else {
+        await refreshStudents();
+      }
+      void refreshOrgStudents();
     } catch (e: unknown) {
       alert(e instanceof Error ? e.message : t("common.failed"));
     } finally {
@@ -972,7 +979,7 @@ export function ClassWorkspace({
     }
   }
 
-  async function moveStudent() {
+  async function moveStudent(mode: "add" | "move") {
     if (!moveStudentId || !moveToClassId) return;
     if (moveToClassId === classId) {
       alert(t("class.movePickOtherClass"));
@@ -980,21 +987,23 @@ export function ClassWorkspace({
     }
     const who = students.find((s) => s.id === moveStudentId)?.display_name ?? "this student";
     const dest = allClasses.find((c) => c.id === moveToClassId)?.name ?? "the destination class";
-    if (!confirm(t("class.moveConfirm", { who, dest }))) return;
+    const confirmKey = mode === "add" ? "class.addConfirm" : "class.moveConfirm";
+    if (!confirm(t(confirmKey, { who, dest }))) return;
     setBusy("move-stu");
     try {
       const res = await fetch(`${base}/students/${encodeURIComponent(moveStudentId)}`, {
         method: "PATCH",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ class_id: moveToClassId }),
+        body: JSON.stringify({ class_id: moveToClassId, mode }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || t("common.failed"));
+      if (mode === "move") {
+        setStudents((prev) => prev.filter((s) => s.id !== moveStudentId));
+      }
       setMoveStudentId("");
       setMoveToClassId("");
-      await refreshStudents();
-      await refreshOrgStudents();
-      router.refresh();
+      void refreshOrgStudents();
     } catch (e: unknown) {
       alert(e instanceof Error ? e.message : t("common.failed"));
     } finally {
@@ -1655,7 +1664,7 @@ export function ClassWorkspace({
         {canManageStudents && studentPanelAction === "move" ? (
           <div className="mt-4">
             <p className="text-sm text-zinc-600">{t("class.movePupilFootnote")}</p>
-            <div className="mt-3 grid gap-3 sm:grid-cols-3">
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <label className="block min-w-0 text-sm">
                 <span className="mb-1 block text-zinc-600">{t("class.movePupilLabel")}</span>
                 <select
@@ -1688,14 +1697,24 @@ export function ClassWorkspace({
                     ))}
                 </select>
               </label>
-              <div className="flex items-end">
+              <div className="flex flex-col gap-2 sm:col-span-2 sm:flex-row">
                 <button
                   type="button"
                   disabled={busy !== null || !moveStudentId || !moveToClassId}
-                  onClick={() => void moveStudent()}
-                  className="w-full rounded-lg bg-emerald-800 px-4 py-2 text-sm font-medium text-white disabled:opacity-50 sm:w-auto"
+                  onClick={() => void moveStudent("add")}
+                  className="rounded-lg bg-emerald-800 px-4 py-2 text-left text-sm font-medium text-white disabled:opacity-50"
                 >
-                  {t("class.movePupilButton")}
+                  <span className="block">{t("class.placeChoiceAdd")}</span>
+                  <span className="mt-0.5 block text-xs font-normal text-emerald-50">{t("class.placeChoiceAddHint")}</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={busy !== null || !moveStudentId || !moveToClassId}
+                  onClick={() => void moveStudent("move")}
+                  className="rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-2 text-left text-sm font-medium text-emerald-950 hover:bg-emerald-100 disabled:opacity-50"
+                >
+                  <span className="block">{t("class.placeChoiceMove")}</span>
+                  <span className="mt-0.5 block text-xs font-normal text-emerald-900">{t("class.placeChoiceMoveHint")}</span>
                 </button>
               </div>
             </div>

@@ -1,8 +1,7 @@
 "use client";
 
 import { ClipboardList, UserPlus, X } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { DashboardRosterTable } from "@/components/dashboard/DashboardRosterTable";
 import { InviteTeamForm } from "@/components/dashboard/InviteTeamForm";
 import { useUiLanguage } from "@/components/i18n/UiLanguageProvider";
@@ -29,8 +28,23 @@ export function DashboardTeamRosterCard({
   teacherStats,
 }: Props) {
   const { t } = useUiLanguage();
-  const router = useRouter();
   const [addOpen, setAddOpen] = useState(false);
+  const [liveRoster, setLiveRoster] = useState(roster);
+
+  useEffect(() => {
+    setLiveRoster(roster);
+  }, [roster]);
+
+  async function reloadRoster() {
+    try {
+      const res = await fetch(`/api/tenants/${encodeURIComponent(tenantId)}/members`);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !Array.isArray(data.members)) return;
+      setLiveRoster(data.members as TenantMemberRow[]);
+    } catch {
+      /* keep the last list */
+    }
+  }
 
   if (viewerRole !== "owner" && viewerRole !== "department_head") return null;
 
@@ -76,19 +90,20 @@ export function DashboardTeamRosterCard({
             tenantId={tenantId}
             schoolName={schoolName}
             variant={viewerRole === "owner" ? "owner" : "department_head"}
-            onAdded={() => router.refresh()}
+            onAdded={() => void reloadRoster()}
           />
         </div>
       ) : null}
 
       <div className="mt-4 overflow-x-auto">
-        {roster.length > 0 ? (
+        {liveRoster.length > 0 ? (
           <DashboardRosterTable
             tenantId={tenantId}
             viewerRole={viewerRole}
             viewerEmail={viewerEmail}
-            roster={roster}
+            roster={liveRoster}
             teacherStats={teacherStats}
+            onChanged={() => void reloadRoster()}
           />
         ) : (
           <p className="text-sm text-zinc-500">{t("dash.teamRosterEmpty")}</p>

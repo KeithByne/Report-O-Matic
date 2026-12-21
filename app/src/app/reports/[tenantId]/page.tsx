@@ -48,7 +48,12 @@ export default async function ReportsTenantPage({
   const session = token ? verifySession(token) : null;
   if (!session) redirect("/landing.html");
 
-  const role = await getRoleForTenant(session.email, tenantId);
+  const [role, tenantName, creditBalance, profile] = await Promise.all([
+    getRoleForTenant(session.email, tenantId),
+    getTenantName(tenantId),
+    getTenantCreditBalance(tenantId).catch(() => 0),
+    getProfileForEmail(session.email).catch(() => null),
+  ]);
   if (!role) redirect("/reports");
 
   if (
@@ -59,15 +64,8 @@ export default async function ReportsTenantPage({
     redirect(`/dashboard?panel=${panel}&tenant=${encodeURIComponent(tenantId)}`);
   }
 
-  const schoolName = (await getTenantName(tenantId)) || "School";
-  const creditBalance = await getTenantCreditBalance(tenantId);
-
-  let userDisplayName = "";
-  try {
-    userDisplayName = formatDisplayNameFromProfile(await getProfileForEmail(session.email));
-  } catch {
-    userDisplayName = "";
-  }
+  const schoolName = tenantName || "School";
+  const userDisplayName = formatDisplayNameFromProfile(profile);
 
   return (
     <div className="min-h-screen bg-emerald-50/80 text-zinc-950">

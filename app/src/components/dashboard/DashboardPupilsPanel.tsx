@@ -3,6 +3,7 @@
 import { ArrowLeft, Loader2, Search, Trash2, UserPlus, Users } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { PlacePupilChoiceDialog, type PlacePupilChoice } from "@/components/dashboard/PlacePupilChoiceDialog";
 import { useUiLanguage } from "@/components/i18n/UiLanguageProvider";
 import { ICON_INLINE } from "@/components/ui/iconSizes";
 import type { SchoolStudentWithClasses } from "@/lib/data/schoolStudents";
@@ -59,6 +60,9 @@ export function DashboardPupilsPanel({
   const [editGender, setEditGender] = useState("");
   const [relocateClassId, setRelocateClassId] = useState("");
   const [classes, setClasses] = useState<{ id: string; name: string }[]>([]);
+  const [placeChoice, setPlaceChoice] = useState<(PlacePupilChoice & { modeTarget: "class" | "dashboard" }) | null>(
+    null,
+  );
 
   const classScoped = Boolean(placeIntoClassId);
 
@@ -306,33 +310,41 @@ export function DashboardPupilsPanel({
     }
   }
 
-  async function placeSelected() {
+  function requestPlace() {
     if (!selected) return;
     const classId = (classScoped ? placeIntoClassId : relocateClassId)?.trim() || "";
     if (!classId) return;
+    const alreadyElsewhere = selected.class_ids.some((id) => id && id !== classId);
+    if (alreadyElsewhere) {
+      setPlaceChoice({
+        displayName: selected.display_name,
+        targetClassName: classScoped
+          ? placeIntoClassName?.trim() || "—"
+          : classes.find((c) => c.id === classId)?.name ?? "—",
+        currentClassNames: selected.class_names,
+        modeTarget: classScoped ? "class" : "dashboard",
+      });
+      return;
+    }
+    void placeSelected("add");
+  }
+
+  async function placeSelected(mode: "add" | "move") {
+    if (!selected) return;
+    const classId = (classScoped ? placeIntoClassId : relocateClassId)?.trim() || "";
+    if (!classId) return;
+    setPlaceChoice(null);
     setBusy("place");
     setErr(null);
     try {
       if (classScoped && placeIntoClassId) {
         const studentId = selected.enrollment_ids[0]?.trim() || "";
-        if (studentId) {
-          if (
-            !confirm(
-              t("class.placePupilConfirmMove", {
-                who: selected.display_name,
-                to: placeIntoClassName?.trim() || "—",
-              }),
-            )
-          ) {
-            setBusy(null);
-            return;
-          }
-        }
         const res = await fetch(`${base}/students/import`, {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({
             class_id: placeIntoClassId,
+            mode,
             ...(studentId
               ? { student_id: studentId }
               : { school_student_id: selected.id }),
@@ -351,14 +363,24 @@ export function DashboardPupilsPanel({
                   ...r,
                   status: "active" as const,
                   inactivated_at: null,
-                  class_ids: [...new Set([...r.class_ids.filter((c) => c !== placeIntoClassId), placeIntoClassId])],
-                  class_names: [
-                    ...r.class_names.filter((n) => n !== placedName),
-                    placedName,
-                  ],
-                  enrollment_ids: placedId
-                    ? [...new Set([...r.enrollment_ids, placedId])]
-                    : r.enrollment_ids,
+                  class_ids:
+                    mode === "move"
+                      ? [placeIntoClassId]
+                      : [...new Set([...r.class_ids, placeIntoClassId])],
+                  class_names:
+                    mode === "move"
+                      ? [placedName]
+                      : r.class_names.includes(placedName)
+                        ? r.class_names
+                        : [...r.class_names, placedName],
+                  enrollment_ids:
+                    mode === "move"
+                      ? placedId
+                        ? [placedId]
+                        : r.enrollment_ids
+                      : placedId
+                        ? [...new Set([...r.enrollment_ids, placedId])]
+                        : r.enrollment_ids,
                 }
               : r,
           ),
@@ -368,25 +390,32 @@ export function DashboardPupilsPanel({
         return;
       }
 
-      const res = await fetch(
-        `${base}/school-students/${encodeURIComponent(selected.id)}/enrollments`,
-        {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ class_id: classId }),
-        },
-      );
+      const sourceEnrollmentId = selected.enrollment_ids[0]?.trim() || "";
+      const res =
+        mode === "move" && sourceEnrollmentId
+          ? await fetch(`${base}/students/${encodeURIComponent(sourceEnrollmentId)}`, {
+              method: "PATCH",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({ class_id: classId, mode: "move" }),
+            })
+          : await fetch(`${base}/school-students/${encodeURIComponent(selected.id)}/enrollments`, {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({ class_id: classId }),
+            });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || t("common.failed"));
       const className = classes.find((c) => c.id === classId)?.name ?? "—";
       const enrollmentId =
         typeof data.student?.id === "string"
           ? data.student.id
-          : typeof data.enrollment_id === "string"
-            ? data.enrollment_id
-            : null;
+          : typeof data.enrollment?.id === "string"
+            ? data.enrollment.id
+            : typeof data.enrollment_id === "string"
+              ? data.enrollment_id
+              : null;
       setRelocateClassId("");
-      // Placing into a class reactivates Inactive pupils — show them on Active.
+      // Placing into a class reactivates Inactive students — show them on Active.
       setStatusFilter("active");
       setRows((prev) =>
         prev.map((r) =>
@@ -395,13 +424,24 @@ export function DashboardPupilsPanel({
                 ...r,
                 status: "active" as const,
                 inactivated_at: null,
-                class_ids: [...new Set([...r.class_ids, classId])],
-                class_names: r.class_names.includes(className)
-                  ? r.class_names
-                  : [...r.class_names, className],
-                enrollment_ids: enrollmentId
-                  ? [...new Set([...r.enrollment_ids, enrollmentId])]
-                  : r.enrollment_ids,
+                class_ids:
+                  mode === "move"
+                    ? [...new Set([classId, ...r.class_ids.slice(1)])]
+                    : [...new Set([...r.class_ids, classId])],
+                class_names:
+                  mode === "move"
+                    ? [className, ...r.class_names.slice(1)].filter((n, i, all) => n && all.indexOf(n) === i)
+                    : r.class_names.includes(className)
+                      ? r.class_names
+                      : [...r.class_names, className],
+                enrollment_ids:
+                  mode === "move"
+                    ? enrollmentId
+                      ? [enrollmentId, ...r.enrollment_ids.slice(1)]
+                      : r.enrollment_ids
+                    : enrollmentId
+                      ? [...new Set([...r.enrollment_ids, enrollmentId])]
+                      : r.enrollment_ids,
               }
             : r,
         ),
@@ -625,7 +665,7 @@ export function DashboardPupilsPanel({
                 <button
                   type="button"
                   disabled={busy !== null}
-                  onClick={() => void placeSelected()}
+                  onClick={() => requestPlace()}
                   className="rounded-lg border border-emerald-300 bg-emerald-800 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-900 disabled:opacity-50"
                 >
                   {t("class.placePupilButton")}
@@ -650,7 +690,7 @@ export function DashboardPupilsPanel({
                   <button
                     type="button"
                     disabled={busy !== null || !relocateClassId}
-                    onClick={() => void placeSelected()}
+                    onClick={() => requestPlace()}
                     className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-950 hover:bg-emerald-100 disabled:opacity-50"
                   >
                     {t("dash.pupilsPlaceButton")}
@@ -756,6 +796,15 @@ export function DashboardPupilsPanel({
           </ul>
         </div>
       )}
+      {placeChoice ? (
+        <PlacePupilChoiceDialog
+          choice={placeChoice}
+          busy={busy !== null}
+          onCancel={() => setPlaceChoice(null)}
+          onAdd={() => void placeSelected("add")}
+          onMove={() => void placeSelected("move")}
+        />
+      ) : null}
     </section>
   );
 }

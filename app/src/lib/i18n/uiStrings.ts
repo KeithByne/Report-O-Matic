@@ -1448,7 +1448,7 @@ const EN: UiMessages = {
   "class.studentsActionFind": "Find Student",
   "class.studentsActionPlace": "Place student",
   "class.placePupilHint":
-    "Search school students not already in {className}. Place brings them here (moves from another class, or enrolls if they are unplaced).",
+    "Search school students not already in {className}. If they are already in another class, choose Add (they stay there too) or Move (they leave that class).",
   "class.placePupilButton": "Place in this class",
   "class.placePupilConfirmMove": "Move {who} into {to}? Their reports for this year will follow.",
   "class.guide.placeTitle": "Place student",
@@ -1538,7 +1538,15 @@ const EN: UiMessages = {
   "class.moveDestinationLabel": "Destination class",
   "class.movePupilButton": "Move student",
   "class.movePupilFootnote":
-    "This keeps the student’s reports and data intact, and logs a “moved” event for dashboard stats.",
+    "Choose whether the student also stays in this class, or leaves this class. Reports stay with the class they were written for.",
+  "class.placeChoiceTitle": "{who} and {to}",
+  "class.placeChoiceBody": "This student is already in {from}.",
+  "class.placeChoiceAdd": "Add to another class",
+  "class.placeChoiceAddHint": "The student also stays in their current class.",
+  "class.placeChoiceMove": "Move to another class",
+  "class.placeChoiceMoveHint": "The student is removed from their current class list.",
+  "class.placeChoiceCancel": "Cancel",
+  "class.addConfirm": "Add {who} to {dest}? They will also stay in their current class.",
   "class.bulkPdfNotFinished": "You can't download all the class reports until they are all finished.",
   "class.bulkPdfNotFinishedTerm": "Every student needs a finished report for the selected term.",
   "class.bulkPdfNeedStudents": "Add students to this class before downloading a combined PDF.",
@@ -1562,7 +1570,7 @@ const EN: UiMessages = {
   "class.duplicatePupilThisClass": "this class",
   "class.duplicatePupilUnnamedClass": "(unnamed class)",
   "class.movePickOtherClass": "Pick a different destination class.",
-  "class.moveConfirm": "Move {who} to {dest}? Their reports will move with them.",
+  "class.moveConfirm": "Move {who} to {dest}? They will be removed from their current class. Reports for this year move with them.",
   "class.duplicateReportTitle": "Report already exists",
   "class.duplicateReportBody":
     "A report already exists for {name} for this period ({term}). Open the existing report to edit it instead of creating a duplicate.",
@@ -2418,7 +2426,7 @@ const FR: UiMessages = {
   "class.studentsActionFind": "Trouver un élève",
   "class.studentsActionPlace": "Placer un élève",
   "class.placePupilHint":
-    "Recherchez les élèves de l’école qui ne sont pas déjà dans {className}. Placer les amène ici (déplacement depuis une autre classe, ou inscription s’ils n’ont pas de classe).",
+    "Recherchez les élèves de l’école qui ne sont pas déjà dans {className}. S’ils sont déjà dans une autre classe, choisissez Ajouter (ils y restent aussi) ou Déplacer (ils quittent cette classe).",
   "class.placePupilButton": "Placer dans cette classe",
   "class.placePupilConfirmMove": "Déplacer {who} vers {to} ? Ses rapports de l’année suivront.",
   "class.guide.placeTitle": "Placer un élève",
@@ -3222,7 +3230,7 @@ const ES: UiMessages = {
   "class.studentsActionFind": "Buscar alumno",
   "class.studentsActionPlace": "Colocar alumno",
   "class.placePupilHint":
-    "Busque alumnos de la escuela que aún no estén en {className}. Colocar los trae aquí (mueve desde otra clase, o inscribe si no tienen clase).",
+    "Busque alumnos de la escuela que aún no estén en {className}. Si ya están en otra clase, elija Añadir (siguen allí también) o Mover (salen de esa clase).",
   "class.placePupilButton": "Colocar en esta clase",
   "class.placePupilConfirmMove": "¿Mover a {who} a {to}? Sus informes del año viajarán con él.",
   "class.guide.placeTitle": "Colocar alumno",

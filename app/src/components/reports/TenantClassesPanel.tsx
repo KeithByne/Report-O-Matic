@@ -2,7 +2,6 @@
 
 import { BookOpen, CalendarDays, DoorOpen, Library, Plus, Trash2, Users } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useUiLanguage } from "@/components/i18n/UiLanguageProvider";
 import { ICON_INLINE, ICON_SECTION } from "@/components/ui/iconSizes";
@@ -89,7 +88,6 @@ export function TenantClassesPanel({
   timetableHref: timetableHrefProp,
 }: TenantClassesPanelProps) {
   const { t, lang: uiLang } = useUiLanguage();
-  const router = useRouter();
   const [classes, setClasses] = useState<ClassRow[]>([]);
   const [termByClass, setTermByClass] = useState<Record<string, TermCompletion>>({});
   const [newClassName, setNewClassName] = useState("");
@@ -365,7 +363,6 @@ export function TenantClassesPanel({
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || t("common.failed"));
       await refresh();
-      router.refresh();
     } catch (e: unknown) {
       alert(e instanceof Error ? e.message : t("common.failed"));
     } finally {
@@ -396,7 +393,6 @@ export function TenantClassesPanel({
       setNewClassDefaultSubject("");
       await loadSubjectAccountOptions();
       await refresh();
-      router.refresh();
     } catch (e: unknown) {
       alert(e instanceof Error ? e.message : t("class.subjectRenameFailed"));
     } finally {
@@ -448,7 +444,6 @@ export function TenantClassesPanel({
       setNewClassDefaultSubject("");
       await loadSubjectAccountOptions();
       await refresh();
-      router.refresh();
     } catch (e: unknown) {
       alert(e instanceof Error ? e.message : t("class.subjectDeleteFailed"));
     } finally {

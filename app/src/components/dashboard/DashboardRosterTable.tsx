@@ -14,6 +14,8 @@ type Props = {
   viewerEmail: string;
   roster: TenantMemberRow[];
   teacherStats: TeacherStats[];
+  /** When set, called after a successful change instead of a full page refresh. */
+  onChanged?: () => void;
 };
 
 function fullName(row: TenantMemberRow): string {
@@ -23,7 +25,7 @@ function fullName(row: TenantMemberRow): string {
   return both || row.user_email;
 }
 
-export function DashboardRosterTable({ tenantId, viewerRole, viewerEmail, roster, teacherStats }: Props) {
+export function DashboardRosterTable({ tenantId, viewerRole, viewerEmail, roster, teacherStats, onChanged }: Props) {
   const { t } = useUiLanguage();
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
@@ -31,6 +33,10 @@ export function DashboardRosterTable({ tenantId, viewerRole, viewerEmail, roster
   const [roleEdits, setRoleEdits] = useState<Record<string, "department_head" | "teacher">>({});
   const [editingNameForEmail, setEditingNameForEmail] = useState<string | null>(null);
   const [nameDraft, setNameDraft] = useState<{ first: string; last: string }>({ first: "", last: "" });
+  const afterChange = () => {
+    if (onChanged) onChanged();
+    else router.refresh();
+  };
   const rosterVersion = useMemo(
     () => roster.map((r) => `${r.user_email}:${r.role}:${r.first_name ?? ""}:${r.last_name ?? ""}`).join("|"),
     [roster],
@@ -66,7 +72,7 @@ export function DashboardRosterTable({ tenantId, viewerRole, viewerEmail, roster
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || t("common.failed"));
-      router.refresh();
+      afterChange();
     } catch (e: unknown) {
       alert(e instanceof Error ? e.message : t("common.failed"));
     } finally {
@@ -98,7 +104,7 @@ export function DashboardRosterTable({ tenantId, viewerRole, viewerEmail, roster
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || t("common.failed"));
       setEditingNameForEmail(null);
-      router.refresh();
+      afterChange();
     } catch (e: unknown) {
       alert(e instanceof Error ? e.message : t("common.failed"));
     } finally {
@@ -118,7 +124,7 @@ export function DashboardRosterTable({ tenantId, viewerRole, viewerEmail, roster
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || t("common.failed"));
-      router.refresh();
+      afterChange();
     } catch (e: unknown) {
       setRoleEdits((prev) => {
         const next = { ...prev };

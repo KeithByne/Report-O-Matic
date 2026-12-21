@@ -27,21 +27,19 @@ export default async function ReportEditPage({
   const session = token ? verifySession(token) : null;
   if (!session) redirect("/landing.html");
 
-  const role = await getRoleForTenant(session.email, tenantId);
+  const [role, tenantName, creditBalance, reportRow, profile] = await Promise.all([
+    getRoleForTenant(session.email, tenantId),
+    getTenantName(tenantId),
+    getTenantCreditBalance(tenantId).catch(() => 0),
+    getReport(tenantId, reportId),
+    getProfileForEmail(session.email).catch(() => null),
+  ]);
   if (!role) redirect("/reports");
 
-  const schoolName = (await getTenantName(tenantId)) || "School";
-  const creditBalance = await getTenantCreditBalance(tenantId);
-
-  const reportRow = await getReport(tenantId, reportId);
+  const schoolName = tenantName || "School";
   if (!reportRow) redirect(`/reports/${encodeURIComponent(tenantId)}/classes/${encodeURIComponent(classId)}?panel=students`);
 
-  let userDisplayName = "";
-  try {
-    userDisplayName = formatDisplayNameFromProfile(await getProfileForEmail(session.email));
-  } catch {
-    userDisplayName = "";
-  }
+  const userDisplayName = formatDisplayNameFromProfile(profile);
 
   return (
     <div className="min-h-screen bg-emerald-50/80 text-zinc-950">

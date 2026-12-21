@@ -5,7 +5,13 @@ import { getClassInTenant } from "@/lib/data/classesDb";
 import { getRoleForTenant } from "@/lib/data/memberships";
 import type { Gender } from "@/lib/data/students";
 import { canDeleteStudent } from "@/lib/auth/resourceDelete";
-import { endEnrollmentInTenant, getStudentInTenant, moveStudentToClass, updateStudent } from "@/lib/data/students";
+import {
+  addStudentToAdditionalClass,
+  endEnrollmentInTenant,
+  getStudentInTenant,
+  moveStudentToClass,
+  updateStudent,
+} from "@/lib/data/students";
 import { logStudentEvent } from "@/lib/data/studentEvents";
 
 function isUuid(s: string): boolean {
@@ -26,9 +32,15 @@ export async function PATCH(req: Request, context: { params: Promise<{ tenantId:
   const role = await getRoleForTenant(gate.email, tenantId);
   if (!role) return NextResponse.json({ error: "No access." }, { status: 403 });
 
-  let body: { first_name?: unknown; last_name?: unknown; gender?: unknown; class_id?: unknown };
+  let body: { first_name?: unknown; last_name?: unknown; gender?: unknown; class_id?: unknown; mode?: unknown };
   try {
-    body = (await req.json()) as { first_name?: unknown; last_name?: unknown; gender?: unknown; class_id?: unknown };
+    body = (await req.json()) as {
+      first_name?: unknown;
+      last_name?: unknown;
+      gender?: unknown;
+      class_id?: unknown;
+      mode?: unknown;
+    };
   } catch {
     return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
   }
@@ -59,6 +71,22 @@ export async function PATCH(req: Request, context: { params: Promise<{ tenantId:
       }
       const toKlass = await getClassInTenant(tenantId, newClassId);
       if (!toKlass) return NextResponse.json({ error: "Destination class not found." }, { status: 404 });
+      const mode = typeof body.mode === "string" ? body.mode.trim().toLowerCase() : "move";
+      if (mode !== "move" && mode !== "add") {
+        return NextResponse.json({ error: "mode must be move or add." }, { status: 400 });
+      }
+      if (mode === "add") {
+        const student = await addStudentToAdditionalClass({ tenantId, studentId, toClassId: newClassId });
+        await logStudentEvent({
+          tenantId,
+          actorEmail: gate.email,
+          type: "enrolled",
+          studentId: student.id,
+          schoolStudentId: student.school_student_id,
+          toClassId: newClassId,
+        });
+        return NextResponse.json({ student, mode: "add" });
+      }
       const student = await moveStudentToClass({ tenantId, studentId, toClassId: newClassId });
       await logStudentEvent({
         tenantId,
@@ -68,7 +96,7 @@ export async function PATCH(req: Request, context: { params: Promise<{ tenantId:
         fromClassId: existing.class_id,
         toClassId: newClassId,
       });
-      return NextResponse.json({ student });
+      return NextResponse.json({ student, mode: "move" });
     }
     const student = await updateStudent(tenantId, studentId, patch);
     return NextResponse.json({ student });

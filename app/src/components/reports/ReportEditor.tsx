@@ -375,7 +375,6 @@ export function ReportEditor({ tenantId, classId, reportId, schoolName, studentI
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || t("report.errUpdatePdfLang"));
       await load();
-      router.refresh();
     } catch (e: unknown) {
       alert(e instanceof Error ? e.message : t("common.failed"));
       await load();
@@ -445,7 +444,6 @@ export function ReportEditor({ tenantId, classId, reportId, schoolName, studentI
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || t("report.errSaveGrades"));
       await load();
-      router.refresh();
     } catch (e: unknown) {
       alert(e instanceof Error ? e.message : t("common.failed"));
     } finally {
@@ -488,7 +486,6 @@ export function ReportEditor({ tenantId, classId, reportId, schoolName, studentI
       window.dispatchEvent(
         new CustomEvent<ReportAiSavedDetail>(REPORT_AI_SAVED_EVENT, { detail: { tenantId } }),
       );
-      router.refresh();
     } catch (e: unknown) {
       alert(e instanceof Error ? e.message : t("common.failed"));
     } finally {

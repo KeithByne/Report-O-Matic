@@ -62,6 +62,29 @@ export async function listReportsForTenant(tenantId: string, studentId?: string)
   return (data ?? []).map((r) => rowFromDb(r as Record<string, unknown>));
 }
 
+/** Slim report rows for dashboard teacher stats — no comment bodies. */
+export async function listReportStatsForTenant(
+  tenantId: string,
+): Promise<{ student_id: string; author_email: string; report_period: string | null; has_body: boolean }[]> {
+  const supabase = getServiceSupabase();
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from("reports")
+    .select("student_id, author_email, inputs")
+    .eq("tenant_id", tenantId)
+    .neq("body", "");
+  if (error) throw new Error(formatErr(error));
+  return (data ?? []).map((r) => {
+    const inputs = parseReportInputs((r as { inputs?: unknown }).inputs);
+    return {
+      student_id: String((r as { student_id?: unknown }).student_id ?? ""),
+      author_email: String((r as { author_email?: unknown }).author_email ?? ""),
+      report_period: inputs.report_period ?? null,
+      has_body: true,
+    };
+  });
+}
+
 /** List reports for many students (chunked). Used by class pages to avoid loading the whole school. */
 export async function listReportsForStudentIds(tenantId: string, studentIds: string[]): Promise<ReportRow[]> {
   const ids = [...new Set(studentIds.map((id) => id.trim()).filter(Boolean))];

@@ -26,6 +26,8 @@ export default async function DashboardPage({
   const session = token ? verifySession(token) : null;
   if (!session) redirect("/landing.html");
 
+  const profilePromise = getProfileForEmail(session.email).catch(() => null);
+
   let memberships: MembershipWithTenant[] = [];
   let loadError: string | null = null;
   try {
@@ -38,63 +40,54 @@ export default async function DashboardPage({
   const rosterTenantIds = [
     ...new Set(memberships.filter((m) => m.role === "owner" || m.role === "department_head").map((m) => m.tenantId)),
   ];
-  let rosterByTenant: Record<string, TenantMemberRow[]> = {};
-  if (rosterTenantIds.length > 0) {
-    try {
-      const entries = await Promise.all(
-        rosterTenantIds.map(async (tid) => {
-          try {
-            return [tid, await listMembersForTenant(tid)] as const;
-          } catch {
-            return [tid, [] as TenantMemberRow[]] as const;
-          }
-        }),
-      );
-      rosterByTenant = Object.fromEntries(entries);
-    } catch {
-      rosterByTenant = {};
-    }
-  }
+  const isAccountOwner = memberships.some((m) => m.role === "owner");
+  const firstOwnerTenantId = isAccountOwner
+    ? (memberships.find((m) => m.role === "owner")?.tenantId ?? null)
+    : null;
 
-  let summaryByTenant: Record<string, TenantSummaryStats> = {};
+  const [rosterEntries, summaryEntries, ownerReportCredits, reportCreditBalance, profile] = await Promise.all([
+    rosterTenantIds.length > 0
+      ? Promise.all(
+          rosterTenantIds.map(async (tid) => {
+            try {
+              return [tid, await listMembersForTenant(tid)] as const;
+            } catch {
+              return [tid, [] as TenantMemberRow[]] as const;
+            }
+          }),
+        )
+      : Promise.resolve([] as (readonly [string, TenantMemberRow[]])[]),
+    Promise.all(
+      rosterTenantIds.map(async (tid) => {
+        try {
+          return [tid, await getTenantSummaryStats(tid)] as const;
+        } catch {
+          return [tid, { teachers: 0, classes: 0, students: 0, reportsRendered: 0 }] as const;
+        }
+      }),
+    ),
+    isAccountOwner ? getOwnerCreditBalance(session.email).catch(() => 0) : Promise.resolve(null),
+    memberships.length > 0 ? getTenantCreditBalance(memberships[0].tenantId).catch(() => 0) : Promise.resolve(null),
+    profilePromise,
+  ]);
+
+  const rosterByTenant: Record<string, TenantMemberRow[]> = Object.fromEntries(rosterEntries);
+  const summaryByTenant: Record<string, TenantSummaryStats> = Object.fromEntries(summaryEntries);
+
   let teacherStatsByTenant: Record<string, TeacherStats[]> = {};
   try {
     const entries = await Promise.all(
       rosterTenantIds.map(async (tid) => {
         const roster = rosterByTenant[tid] ?? [];
-        const [summary, teacherStats] = await Promise.all([
-          getTenantSummaryStats(tid),
-          getTeacherStatsForTenant({ tenantId: tid, roster }),
-        ]);
-        return [tid, { summary, teacherStats }] as const;
+        return [tid, await getTeacherStatsForTenant({ tenantId: tid, roster })] as const;
       }),
     );
-    summaryByTenant = Object.fromEntries(entries.map(([tid, x]) => [tid, x.summary]));
-    teacherStatsByTenant = Object.fromEntries(entries.map(([tid, x]) => [tid, x.teacherStats]));
+    teacherStatsByTenant = Object.fromEntries(entries);
   } catch {
-    summaryByTenant = {};
     teacherStatsByTenant = {};
   }
 
-  let userDisplayName = "";
-  try {
-    const profile = await getProfileForEmail(session.email);
-    userDisplayName = formatDisplayNameFromProfile(profile);
-  } catch {
-    userDisplayName = "";
-  }
-
-  const isAccountOwner = memberships.some((m) => m.role === "owner");
-  let ownerReportCredits: number | null = null;
-  let firstOwnerTenantId: string | null = null;
-  if (isAccountOwner) {
-    try {
-      ownerReportCredits = await getOwnerCreditBalance(session.email);
-      firstOwnerTenantId = memberships.find((m) => m.role === "owner")?.tenantId ?? null;
-    } catch {
-      ownerReportCredits = 0;
-    }
-  }
+  const userDisplayName = formatDisplayNameFromProfile(profile);
 
   const sp = searchParams ? await searchParams : {};
   const panelRaw = sp.panel;
@@ -113,15 +106,6 @@ export default async function DashboardPage({
     bootClassesTenantId && !wantsClassesPanel && !wantsTimetablePanel ? bootClassesTenantId : null;
 
   const stripePaymentsEnabled = isCardPaymentsEnabled();
-
-  let reportCreditBalance: number | null = null;
-  if (memberships.length > 0) {
-    try {
-      reportCreditBalance = await getTenantCreditBalance(memberships[0].tenantId);
-    } catch {
-      reportCreditBalance = 0;
-    }
-  }
 
   return (
     <DashboardClientView

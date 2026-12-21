@@ -494,3 +494,34 @@ export async function moveStudentToClass(opts: {
   }
   return mapStudentRow(data as Record<string, unknown>);
 }
+
+/**
+ * Enrol the same school student in another class and keep every current class.
+ * Reports stay on the existing enrollment; the new class starts without reports.
+ */
+export async function addStudentToAdditionalClass(opts: {
+  tenantId: string;
+  studentId: string;
+  toClassId: string;
+}): Promise<StudentWithClass> {
+  const existing = await getStudentInTenant(opts.tenantId, opts.studentId);
+  if (!existing) throw new Error("Student enrollment not found.");
+  if (existing.class_id === opts.toClassId) {
+    throw new Error("This student is already in this class.");
+  }
+  if (await hasOpenEnrollmentInClass(opts.tenantId, existing.school_student_id, opts.toClassId)) {
+    throw new Error("This student is already in this class.");
+  }
+
+  await archiveAndClearPriorEnrollmentsIfScholasticYearDiffers({
+    tenantId: opts.tenantId,
+    schoolStudentId: existing.school_student_id,
+    toClassId: opts.toClassId,
+  });
+
+  return enrollSchoolStudentInClass({
+    tenantId: opts.tenantId,
+    schoolStudentId: existing.school_student_id,
+    classId: opts.toClassId,
+  });
+}

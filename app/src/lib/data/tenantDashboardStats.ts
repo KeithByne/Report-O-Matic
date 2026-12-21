@@ -1,7 +1,6 @@
 import { getServiceSupabase } from "@/lib/supabase/service";
-import { listStudents } from "@/lib/data/students";
 import { listClasses } from "@/lib/data/classesDb";
-import { listReportsForTenant } from "@/lib/data/reportsDb";
+import { listReportStatsForTenant } from "@/lib/data/reportsDb";
 import { listMembersForTenant, type TenantMemberRow } from "@/lib/data/memberships";
 import { listStudentEventCountsByActor } from "@/lib/data/studentEvents";
 
@@ -77,10 +76,21 @@ export async function getTeacherStatsForTenant(opts: {
   }
 
   // Students per teacher: all students in their assigned classes.
-  const studentsAll = await listStudents(opts.tenantId);
+  const supabase = getServiceSupabase();
   const studentsByClass = new Map<string, number>();
-  for (const s of studentsAll) studentsByClass.set(s.class_id, (studentsByClass.get(s.class_id) ?? 0) + 1);
-  const classIdByStudent = new Map(studentsAll.map((s) => [s.id, s.class_id] as const));
+  const classIdByStudent = new Map<string, string>();
+  if (supabase) {
+    const { data: studentRows, error: studentErr } = await supabase
+      .from("students")
+      .select("id, class_id")
+      .eq("tenant_id", opts.tenantId)
+      .is("enrollment_ended_at", null);
+    if (studentErr) throw new Error(formatErr(studentErr));
+    for (const row of (studentRows ?? []) as { id: string; class_id: string }[]) {
+      classIdByStudent.set(row.id, row.class_id);
+      studentsByClass.set(row.class_id, (studentsByClass.get(row.class_id) ?? 0) + 1);
+    }
+  }
   const assignedTeacherByClass = new Map(
     classes
       .map((c) => [c.id, (c.assigned_teacher_email || "").trim().toLowerCase()] as const)
@@ -88,12 +98,12 @@ export async function getTeacherStatsForTenant(opts: {
   );
 
   // Reports by term: pull once and aggregate in code.
-  const reportsAll = await listReportsForTenant(opts.tenantId);
+  const reportsAll = await listReportStatsForTenant(opts.tenantId);
   const reportsByTeacher: Record<string, { first: number; second: number; third: number }> = {};
   for (const em of teacherEmails) reportsByTeacher[em] = { first: 0, second: 0, third: 0 };
   for (const r of reportsAll) {
     // "rendered" = has non-empty body
-    if (!String(r.body || "").trim()) continue;
+    if (!r.has_body) continue;
 
     // Prefer `author_email` attribution. If that isn't a teacher (e.g. owner created the report),
     // fall back to the assigned teacher for the student's class.
@@ -105,7 +115,7 @@ export async function getTeacherStatsForTenant(opts: {
       if (assigned && reportsByTeacher[assigned]) em = assigned;
     }
     if (!em) continue;
-    const term = r.inputs?.report_period;
+    const term = r.report_period;
     if (term === "first" || term === "second" || term === "third") reportsByTeacher[em][term] += 1;
   }
 

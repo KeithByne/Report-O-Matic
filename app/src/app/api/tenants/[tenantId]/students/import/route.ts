@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { requireTenantMember } from "@/lib/auth/tenantApi";
 import { getClassInTenant } from "@/lib/data/classesDb";
 import { getRoleForTenant } from "@/lib/data/memberships";
-import { getStudentInTenant, importPupilIntoClass } from "@/lib/data/students";
+import { addStudentToAdditionalClass, getStudentInTenant, importPupilIntoClass } from "@/lib/data/students";
 import { logStudentEvent } from "@/lib/data/studentEvents";
 
 export const runtime = "nodejs";
@@ -23,7 +23,7 @@ export async function POST(req: Request, context: { params: Promise<{ tenantId: 
     return NextResponse.json({ error: "Only owners and department heads can import students." }, { status: 403 });
   }
 
-  let body: { class_id?: unknown; student_id?: unknown; school_student_id?: unknown };
+  let body: { class_id?: unknown; student_id?: unknown; school_student_id?: unknown; mode?: unknown };
   try {
     body = (await req.json()) as typeof body;
   } catch {
@@ -57,20 +57,29 @@ export async function POST(req: Request, context: { params: Promise<{ tenantId: 
       fromClassId = existing?.class_id ?? null;
     }
 
-    const student = await importPupilIntoClass({
-      tenantId,
-      toClassId: classId,
-      studentId: studentId || null,
-      schoolStudentId: schoolStudentId || null,
-    });
+    const modeRaw = typeof body.mode === "string" ? body.mode.trim().toLowerCase() : "";
+    const mode = modeRaw === "add" ? "add" : "move";
+    if (modeRaw && modeRaw !== "add" && modeRaw !== "move") {
+      return NextResponse.json({ error: "mode must be move or add." }, { status: 400 });
+    }
+
+    const student =
+      mode === "add" && studentId
+        ? await addStudentToAdditionalClass({ tenantId, studentId, toClassId: classId })
+        : await importPupilIntoClass({
+            tenantId,
+            toClassId: classId,
+            studentId: studentId || null,
+            schoolStudentId: schoolStudentId || null,
+          });
 
     await logStudentEvent({
       tenantId,
       actorEmail: gate.email,
-      type: "moved",
+      type: mode === "add" ? "enrolled" : "moved",
       studentId: student.id,
       schoolStudentId: student.school_student_id,
-      fromClassId: fromClassId && fromClassId !== classId ? fromClassId : null,
+      fromClassId: mode === "move" && fromClassId && fromClassId !== classId ? fromClassId : null,
       toClassId: classId,
     });
 
